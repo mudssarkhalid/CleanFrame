@@ -188,6 +188,7 @@
   var maskSupport = 'webkitMaskImage' in document.documentElement.style || 'maskImage' in document.documentElement.style, markProbes = {};
   function probeMark(id) {
     if (markProbes[id]) return;
+    if (window.FrameIconMetrics && window.FrameIconMetrics[id]) { markProbes[id] = 'ok'; return; }
     var im = new Image(); markProbes[id] = 'loading';
     im.onload = function () { markProbes[id] = 'ok'; };
     im.onerror = function () {
@@ -222,10 +223,30 @@
       + (a.icon ? '<img alt="" data-native-icon="true" src="' + esc(a.icon) + '">' : '') + '</span>';
   }
   function smallMark(a) { return appMark(a, 56, 44, 36); }
-  var measureCanvas = document.createElement('canvas'), measureContext = measureCanvas.getContext('2d'), measureSpan = document.createElement('span');
+  var measureCanvas = document.createElement('canvas'), measureContext = measureCanvas.getContext('2d'), measureSpan = document.createElement('span'), measureSpanAttached = false;
+  var FONT_METRICS_KEY = 'cleanframe.fontmetrics.v1', cachedFontMetrics = {}, fontMetricsSaveTimer = 0;
   measureSpan.setAttribute('aria-hidden', 'true');
   measureSpan.style.cssText = 'position:absolute;left:-10000px;top:0;visibility:hidden;white-space:pre;font-synthesis:none;';
-  document.body.appendChild(measureSpan);
+  (function () {
+    try {
+      var raw = localStorage.getItem(FONT_METRICS_KEY), parsed = raw ? JSON.parse(raw) : null;
+      if (parsed && parsed.v === 1 && parsed.data && typeof parsed.data === 'object') cachedFontMetrics = parsed.data;
+    } catch (e) {}
+  })();
+  function ensureMeasureSpan() {
+    if (!measureSpanAttached) { document.body.appendChild(measureSpan); measureSpanAttached = true; }
+  }
+  function validCachedMetrics(m) {
+    return !!(m && m.roles && m.roles.primary && m.roles.primary[22] && m.roles.primary[26] && m.roles.primary[30] && m.roles.clock && m.roles.clock[48] && m.roles.display && m.roles.display[88] && m.roles.ui && m.roles.ui[28]);
+  }
+  function saveFontMetrics(id, metrics) {
+    if (!metrics || metrics.fallback) return;
+    cachedFontMetrics[id] = metrics;
+    clearTimeout(fontMetricsSaveTimer);
+    fontMetricsSaveTimer = setTimeout(function () {
+      try { localStorage.setItem(FONT_METRICS_KEY, JSON.stringify({ v: 1, data: cachedFontMetrics })); } catch (e) {}
+    }, 0);
+  }
   function homeFont() { return S.shown && S.shown.font || 'manrope'; }
   function fontRole(id, role, size) {
     var f = FONTS[id] || FONTS.manrope, serif = id === 'newsreader';
@@ -236,6 +257,7 @@
   function measureFace(id, faces) {
     var result = { roles: {}, digits: [], digitCell: 0 }, roles = { display: [88, 76, 56], clock: [48], primary: [22, 25, 26, 30, 32, 34, 36, 40], ui: [28, 30, 48] };
     var face = id === 'newsreader' ? faces[0][0] : null, original = face ? face.variationSettings : '', r, widths, min, max;
+    ensureMeasureSpan();
     Object.keys(roles).forEach(function (role) {
       result.roles[role] = {};
       // Canvas has no optical-size property. Set this face's default only while measuring;
@@ -287,7 +309,9 @@
       if (ended) return;
       ended = true; clearTimeout(timer);
       if (ok) {
-        fontMetrics[id] = measureFace(id, faces); delete unavailableFonts[id];
+        if (validCachedMetrics(cachedFontMetrics[id])) fontMetrics[id] = cachedFontMetrics[id];
+        else { fontMetrics[id] = measureFace(id, faces); saveFontMetrics(id, fontMetrics[id]); }
+        delete unavailableFonts[id];
         // Measurements and cached markup belong to a particular loaded font.
         widthCache = {}; fontRevision++;
         if (id === 'manrope') fontsReady = true;
@@ -301,24 +325,42 @@
   }
   var baselineRecovery = false;
   function ensureFont(id, done) {
-    loadFont('manrope', function (ok, reason) {
-      if (!ok && id === 'manrope') {
-        // The local fallback keeps Home usable if the baseline face is slow or missing.
-        fontMetrics.manrope = measureFace('manrope', []); fontMetrics.manrope.fallback = true; fontsReady = true;
-        done(true, reason);
-        if (!baselineRecovery && document.fonts && document.fonts.ready) {
-          baselineRecovery = true;
-          document.fonts.ready.then(function () {
-            delete fontMetrics.manrope; delete unavailableFonts.manrope;
-            loadFont('manrope', function (loaded) {
-              if (!loaded) { fontMetrics.manrope = measureFace('manrope', []); fontMetrics.manrope.fallback = true; fontsReady = true; }
-              render();
+    if (id === 'manrope') {
+      loadFont('manrope', function (ok, reason) {
+        if (!ok) {
+          // The local fallback keeps Home usable if the baseline face is slow or missing.
+          fontMetrics.manrope = measureFace('manrope', []); fontMetrics.manrope.fallback = true; fontsReady = true;
+          done(true, reason);
+          if (!baselineRecovery && document.fonts && document.fonts.ready) {
+            baselineRecovery = true;
+            document.fonts.ready.then(function () {
+              delete fontMetrics.manrope; delete unavailableFonts.manrope;
+              loadFont('manrope', function (loaded) {
+                if (!loaded) { fontMetrics.manrope = measureFace('manrope', []); fontMetrics.manrope.fallback = true; fontsReady = true; }
+                render();
+              });
             });
-          });
+          }
+          return;
         }
-        return;
-      }
-      if (!ok || id === 'manrope') done(ok, reason); else loadFont(id, done);
+        done(ok, reason);
+      });
+      return;
+    }
+    var manropeDone = false, targetDone = false, manropeOk = false, targetOk = false, manropeReason = '', targetReason = '', settled = false;
+    function check() {
+      if (settled || !manropeDone || !targetDone) return;
+      settled = true;
+      done(manropeOk && targetOk, targetReason || manropeReason);
+    }
+    loadFont('manrope', function (ok, reason) {
+      manropeDone = true; manropeOk = ok; manropeReason = reason || '';
+      if (!ok) { fontMetrics.manrope = measureFace('manrope', []); fontMetrics.manrope.fallback = true; fontsReady = true; }
+      check();
+    });
+    loadFont(id, function (ok, reason) {
+      targetDone = true; targetOk = ok; targetReason = reason || '';
+      check();
     });
   }
   function fontShift(role, size) {
@@ -335,6 +377,7 @@
     key = [id, role || 'ui', text, size, weight, spacing].join('|');
     if (widthCache.hasOwnProperty(key)) return widthCache[key];
     if (r.opsz) {
+      ensureMeasureSpan();
       measureSpan.style.font = weight + ' ' + size + 'px "' + r.family + '"';
       measureSpan.style.fontVariationSettings = '"opsz" ' + r.opsz;
       measureSpan.style.fontVariantNumeric = 'normal'; measureSpan.style.letterSpacing = '0'; measureSpan.textContent = text;
@@ -394,14 +437,19 @@
   /* ---------- Saved preferences ---------- */
   function safeId(id) { return typeof id === 'string' && /^[A-Za-z0-9][A-Za-z0-9._-]{0,160}$/.test(id) && ['constructor', 'prototype', '__proto__'].indexOf(id) < 0; }
   function safeIcon(path) { return typeof path === 'string' && path.length < 2048 && /^(?:\/[^\/]|file:\/\/\/|wgt-package:\/\/\/)/.test(path) ? path : ''; }
+  var loadedRaw = null;
   function load() {
     var keys = [KEY, 'cleanframe.shore.v1'], raw, saved, i;
+    loadedRaw = null;
     for (i = 0; i < keys.length; i++) {
       try {
         raw = localStorage.getItem(keys[i]);
         if (!raw) continue;
         saved = JSON.parse(raw);
-        if (saved && typeof saved === 'object' && !Array.isArray(saved)) return saved;
+        if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+          if (keys[i] === KEY) loadedRaw = raw;
+          return saved;
+        }
       } catch (e) { storageOk = false; }
     }
     return null;
@@ -615,12 +663,16 @@
     return out;
   }
   function initialise() {
-    var saved = load(), initial; S.c = clean(saved); syncSourceApps(S.c); initial = next(S.c.home.slice(), S.c.recent.slice());
+    var saved = load(), initial, serialized; S.c = clean(saved); syncSourceApps(S.c); initial = next(S.c.home.slice(), S.c.recent.slice());
     S.stack = [{ id: 'home', f: { zone: 'apps', u: 0 } }];
     S.sel = S.c.lastApp; S.selIdx = S.c.home.indexOf(S.sel);
     if (saved && initial.mode === 'open') initial.wall = WALLS[(wallIndex(initial.wall) + 1) % WALLS.length].id;
     // Keep the old schema keys alongside the builder values for in-place updates.
-    try { localStorage.setItem(KEY, JSON.stringify(serialise(initial))); S.c = initial; storageOk = true; } catch (e) { storageOk = false; }
+    S.c = initial;
+    serialized = JSON.stringify(serialise(initial));
+    if (serialized !== loadedRaw) {
+      try { localStorage.setItem(KEY, serialized); loadedRaw = serialized; storageOk = true; } catch (e) { storageOk = false; }
+    } else storageOk = true;
   }
   function clearSession() { S.undo = []; S.removedAt = {}; S.note = null; S.err = null; }
   function begin() { S.note = null; }
@@ -1541,8 +1593,13 @@
       req.send();
     } catch (e) { cb(null); }
   }
-  function fetchWeather() {
+  function fetchWeather(force) {
+    var age = weatherState.ts ? Date.now() - weatherState.ts : 1e15;
     clearTimeout(weatherTimer);
+    if (!force && age < 15 * 60000) {
+      weatherTimer = setTimeout(fetchWeather, Math.max(60000, 20 * 60000 - age));
+      return;
+    }
     weatherTimer = setTimeout(fetchWeather, 20 * 60000);
     function loadMeteo(lat, lon) {
       var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon + '&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit&timezone=auto';
@@ -1664,6 +1721,7 @@
       utPlateKey = null;
       return;
     }
+    hydrateSecondaryBundle(S.c, top().id === 'wallpaper');
     r = button.getBoundingClientRect(); sr = sceneEl.getBoundingClientRect(); scale = sr.width / 1920 || 1;
     y = (r.top - sr.top) / scale + 2;
     if (S.c.layout === 'list') {
@@ -1851,6 +1909,7 @@
     el.style.transform = 'translate3d(' + (-x) + 'px,' + (-y) + 'px,0)' + (S.c.bg === 'photo' && S.c.material === 'tint' && !REDUCED_MOTION ? ' scale(1.04)' : '');
   }
   function renderList(hs) {
+    hydrateSecondaryBundle(S.c, top().id === 'wallpaper');
     var items = hs.items, n = items.length, compact = hs.mode === 'arrange', pitch = compact ? PH_COMPACT_PITCH : PH_PITCH;
     var anchor = clamp(hs.i, 0, Math.max(0, n - 1)), first, off, width, slot, y, s, label, aw, plateState;
     var rowFocus = hs.zone === 'apps' || hs.zone === 'tiles', remembered = hs.zone === 'act' || hs.zone === 'ctl' || hs.zone === 'preview';
@@ -1909,6 +1968,7 @@
      scrollers let transforms animate. */
   function renderSheet(t, sheet) {
     var key;
+    if (sheet || isSettingsDetail(t)) hydrateSecondaryBundle(S.c, false);
     sheetEl.hidden = !(sheet || isSettingsDetail(t));
     sheetView.hidden = !sheet;
     if (sheet) sheetView.setAttribute('aria-modal', 'true');
@@ -1951,7 +2011,7 @@
           var swatch = item.axis === 'bg', hasCheck = !!(item.axis || item.checked !== undefined), body = '';
           if (swatch || item.thumbnail) body += item.value === 'light' || item.value === 'dark'
             ? '<span class="setting-swatch swatch-' + item.value + '" aria-hidden="true"></span>'
-            : '<img class="setting-swatch" src="' + WP + S.c.wall + '-thumb.jpg" alt="">';
+            : '<img class="setting-swatch" decoding="async" src="' + WP + S.c.wall + '-thumb.jpg" alt="">';
           if (item.svgIcon) body += icon(item.svgIcon, 'setting-src-ico');
           body += '<span class="setting-copy"><span class="setting-name">' + esc(item.label) + '</span>'
             + (item.description ? '<span class="setting-description">' + esc(item.description) + '</span>' : '') + '</span>';
@@ -1979,7 +2039,7 @@
     var rows = appearanceRows.querySelector('.wallpaper-rows'), shown = wall(S.wallShown) || wall(S.c.wall), candidate = WALLS[t.i], status, note, hint;
     keyed(rows, WALLS.map(function (w) { return { key: w.id, wall: w }; }), function (row, item, i) {
       var visible = i >= t.top && i < t.top + WALL_VISIBLE, w = item.wall, image;
-      setContent(row, w.id + '|' + visible, function () { return '<span class="wallpaper-thumb">' + (visible ? '<img src="' + WP + w.id + '-thumb.jpg" alt="">' : '') + '</span><span class="setting-copy"><span class="setting-name">' + esc(w.name) + '</span></span><span class="setting-tick" aria-hidden="true"></span>'; });
+      setContent(row, w.id + '|' + visible, function () { return '<span class="wallpaper-thumb">' + (visible ? '<img decoding="async" src="' + WP + w.id + '-thumb.jpg" alt="">' : '') + '</span><span class="setting-copy"><span class="setting-name">' + esc(w.name) + '</span></span><span class="setting-tick" aria-hidden="true"></span>'; });
       row.className = 'setting-choice wallpaper-choice' + (t.f.zone === 'photo' && t.i === i ? ' is-focus' : '') + (w.id === S.c.wall ? ' is-applied' : '');
       row.style.transform = 'translate3d(0,' + (i * WALL_ROW) + 'px,0)'; row.style.visibility = visible ? 'visible' : 'hidden';
       row.setAttribute('role', 'radio'); row.setAttribute('tabindex', '-1'); row.setAttribute('aria-label', w.name);
@@ -2177,11 +2237,11 @@
   };
 
   /* ---------- Atomic appearance bundles ---------- */
-  var wallToken = 0, committedBundle = null, reflowToken = 0, fontSwitchToken = 0;
+  var wallToken = 0, committedBundle = null, reflowToken = 0, fontSwitchToken = 0, hydrateTimer = 0;
   function registeredMaterial(id) { return S.c.bg === 'photo' && S.c.material === 'soft' && !!wall(id); }
   function matSrc(id, material) { return 'assets/materials/' + id + (material === 'soft' ? '-study-soft.jpg' : material === 'tint' ? '-field-clear.jpg' : '-field-frost.jpg'); }
   function fieldSrc(id, material) { return 'assets/materials/' + id + (material === 'soft' ? '-field-blur.jpg' : material === 'tint' ? '-field-clear.jpg' : '-field-frost.jpg'); }
-  function makeImg(cls, src) { var im = document.createElement('img'); im.className = cls; im.alt = ''; im._src = src; im.src = src; return im; }
+  function makeImg(cls, src, asyncDecode) { var im = document.createElement('img'); im.className = cls; if (asyncDecode) im.decoding = 'async'; im.alt = ''; im._src = src; im.src = src; return im; }
   function whenReady(im, done) {
     var fin = false, timer = setTimeout(function () { finish(!!(im.complete && im.naturalWidth)); }, document.hidden ? 20000 : 8000);
     function finish(ok) { if (fin) return; fin = true; clearTimeout(timer); done(ok); }
@@ -2195,13 +2255,50 @@
   }
   function swapImg(k, im) { var old = IMG[k]; if (old === im) return; im.style.cssText = old.style.cssText; if (old.id) im.id = old.id; old.parentNode.replaceChild(im, old); IMG[k] = im; }
   function bundleKey(look) { return look.wall + '|' + look.material; }
-  function loadBundle(look, token, done) {
-    var imgs = { photo: makeImg('photo', WP + look.wall + '.jpg'), bg: makeImg('sheet-bg', WP + look.wall + '-panel.jpg') }, keys, left, allOk = true;
-    imgs.mat = makeImg('mat-img', matSrc(look.wall, look.material));
-    imgs.field = makeImg('ph-field-img', fieldSrc(look.wall, look.material));
-    imgs.fieldAlt = makeImg('ph-field-img', fieldSrc(look.wall, look.material));
-    imgs.utility = makeImg('ph-field-img', fieldSrc(look.wall, look.material));
-    imgs.utilityAlt = makeImg('ph-field-img', fieldSrc(look.wall, look.material));
+  function hydrateSecondaryBundle(look, skipBg) {
+    if (!look || look.bg !== 'photo' || !wall(look.wall)) return;
+    var fSrc = fieldSrc(look.wall, look.material), mSrc = matSrc(look.wall, look.material);
+    var targets = {
+      bg: WP + look.wall + '-panel.jpg',
+      mat: mSrc,
+      field: fSrc,
+      fieldAlt: fSrc,
+      utility: fSrc,
+      utilityAlt: fSrc
+    }, changed = false;
+    Object.keys(targets).forEach(function (k) {
+      if (skipBg && k === 'bg') return;
+      if (!IMG[k] || IMG[k]._src !== targets[k]) {
+        var im = makeImg(IMG[k] ? IMG[k].className : (k === 'bg' ? 'sheet-bg' : k === 'mat' ? 'mat-img' : 'ph-field-img'), targets[k], true);
+        swapImg(k, im);
+        if (!skipBg && committedBundle && committedBundle.key === bundleKey(look)) committedBundle.imgs[k] = im;
+        changed = true;
+      }
+    });
+    if (changed) phFields.concat(utFields).forEach(function (el) { var p = el._placement; if (p) fieldTransform(el, p.x, p.y, p.width, p.height); });
+  }
+  function scheduleHydrate(look, token, skipBg) {
+    clearTimeout(hydrateTimer);
+    if (!look || look.bg !== 'photo') return;
+    hydrateTimer = setTimeout(function () {
+      hydrateTimer = 0;
+      if (token === wallToken && !document.hidden) hydrateSecondaryBundle(look, skipBg);
+    }, 180);
+  }
+  function loadBundle(look, token, done, criticalOnly) {
+    var imgs = { photo: makeImg('photo', WP + look.wall + '.jpg') }, keys, left, allOk = true, fSrc;
+    if (criticalOnly) {
+      if (look.layout === 'list') imgs.field = makeImg('ph-field-img', fieldSrc(look.wall, look.material));
+      else if (materialApplies(look)) imgs.mat = makeImg('mat-img', matSrc(look.wall, look.material));
+    } else {
+      fSrc = fieldSrc(look.wall, look.material);
+      imgs.bg = makeImg('sheet-bg', WP + look.wall + '-panel.jpg');
+      imgs.mat = makeImg('mat-img', matSrc(look.wall, look.material));
+      imgs.field = makeImg('ph-field-img', fSrc);
+      imgs.fieldAlt = makeImg('ph-field-img', fSrc);
+      imgs.utility = makeImg('ph-field-img', fSrc);
+      imgs.utilityAlt = makeImg('ph-field-img', fSrc);
+    }
     keys = Object.keys(imgs); left = keys.length;
     keys.forEach(function (k) { whenReady(imgs[k], function (ok) {
       allOk = allOk && ok;
@@ -2229,7 +2326,7 @@
     }
     return out;
   }
-  function cancelLook() { wallToken++; S.pending = null; S.wallPending = null; S.lookError = null; }
+  function cancelLook() { clearTimeout(hydrateTimer); hydrateTimer = 0; wallToken++; S.pending = null; S.wallPending = null; S.lookError = null; }
   function setLook(patch, options) {
     var opts = options || {}, changes = cleanPatch(patch), target = lookOf(S.c), k, token, needs, needsFont, changed, loadedBundle = null, imageDone, fontDone, failed = false;
     for (k in changes) if (changes.hasOwnProperty(k)) target[k] = changes[k];
@@ -2247,6 +2344,7 @@
       if (bundle) committedBundle = bundle;
       S.lookError = null; S.previewBundle = null;
       render(); syncRotation();
+      scheduleHydrate(target, token, false);
       if (reflow) window.requestAnimationFrame(function () { window.requestAnimationFrame(function () {
         if (frame !== reflowToken) return;
         S.reflow = false; stage.className = stage.className.replace(/\s+is-reflow/g, '');
@@ -2278,8 +2376,13 @@
       S.wallPending = target.wall;
       loadBundle(target, token, function (bundle) {
         if (!bundle) { fail('load'); return; }
-        loadedBundle = bundle; imageDone = true; complete();
-      });
+        loadedBundle = bundle; imageDone = true;
+        if (opts.startup && !fontDone && !failed && token === wallToken) {
+          installBundle(bundle, { bg: target.bg, wall: target.wall, material: target.material, font: fontMetrics[target.font] ? target.font : 'manrope' });
+          render();
+        }
+        complete();
+      }, true);
     }
     if (needsFont) ensureFont(target.font, function (ok, reason) {
       if (!ok) { fail('font', reason); return; }
@@ -2295,8 +2398,8 @@
     loadBundle(target, token, function (bundle) {
       S.pending = null; S.wallPending = null;
       if (!bundle) { S.wallError = id; done(false); return; }
-      S.previewBundle = bundle; installBundle(bundle, target, true); done(true);
-    });
+      S.previewBundle = bundle; installBundle(bundle, target, true); scheduleHydrate(target, token, true); done(true);
+    }, true);
     render();
   }
   function restoreLook() {
@@ -2432,11 +2535,16 @@
   document.addEventListener('visibilitychange', function () {
     clearOkHold();
     heldKeys = {};
-    if (document.hidden) { pauseRotation(); clearTimeout(clockTimer); }
-    else {
+    if (document.hidden) {
+      pauseRotation();
+      clearTimeout(clockTimer); clockTimer = 0;
+      clearTimeout(weatherTimer); weatherTimer = 0;
+    } else {
       release();
       if (S.c.bg === 'photo' && !S.pending && !S.previewBundle && (!committedBundle || S.bundleKey !== bundleKey(S.c))) setLook({}, { transient: true, startup: true });
-      after(); updateClock(); fetchWeather(); refreshSources(); focusStage();
+      after(); updateClock(); fetchWeather();
+      setTimeout(refreshSources, 250);
+      focusStage();
     }
   });
   window.addEventListener('resize', fit);
@@ -2476,7 +2584,11 @@
   cueL.innerHTML = icon('left'); cueR.innerHTML = icon('right');
   initialise();
   setLook({}, { transient: true, startup: true });
-  norm(); render(); fit(); focusStage(); updateClock(); fetchWeather(); refreshSources();
-  if (window.FrameDevice && FrameDevice.watchSources) FrameDevice.watchSources(applyHardwareSources);
+  norm(); render(); fit(); focusStage(); updateClock();
   syncRotation();
+  setTimeout(function () {
+    fetchWeather();
+    refreshSources();
+    if (window.FrameDevice && FrameDevice.watchSources) FrameDevice.watchSources(applyHardwareSources);
+  }, 350);
 })();
