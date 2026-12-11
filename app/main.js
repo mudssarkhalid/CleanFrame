@@ -92,6 +92,7 @@
     up: '<path d="m5 15.5 7-7 7 7"/>',
     down: '<path d="m5 8.5 7 7 7-7"/>',
     updown: '<path d="m7.5 9.5 4.5-4.5 4.5 4.5M7.5 14.5l4.5 4.5 4.5-4.5"/>',
+    moveArrows: '<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>',
     tv: '<rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8.5 20h7"/>',
     warn: '<path d="M12 4 2.8 19.5h18.4Z"/><path d="M12 10v4.5M12 17.3v.1"/>',
     wSun: '<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M4.5 12H2M22 12h-2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/>',
@@ -1491,7 +1492,7 @@
   var stage = $('stage'), homeEl = $('home'), caption = $('caption'), utilsEl = $('utils');
   var utilFocusLabel = $('utilFocusLabel'), utilFocusKey = '', appFocusName = $('appFocusName');
   var dock = $('dock'), shelf = $('shelf'), track = $('track'), plate = $('plate'), matScrim = $('matScrim'), dockEmpty = $('dockEmpty');
-  var cueL = $('cueL'), cueR = $('cueR'), dockAction = $('dockAction');
+  var cueL = $('cueL'), cueR = $('cueR'), dockAction = $('dockAction'), moveBar = $('moveBar');
   var focusStatus = $('focusStatus'), sceneEl = $('scene'), appearanceEl = $('appearance'), appearanceRows = $('appearanceRows'), appearanceDesc = $('appearanceDesc');
   var appearanceBack = $('appearanceBack'), appearanceTitle = $('appearanceTitle'), appearanceStatus = $('appearanceStatus');
   var phScene = $('phScene'), phPlate = $('phPlate'), phField = $('phField'), phList = $('phList'), phRows = $('phRows'), phAction = $('phAction'), phEmpty = $('phEmpty');
@@ -1675,8 +1676,7 @@
     } else {
       html += '<div class="cw-block"><span class="clock">' + clockHtml() + '</span>' + wHtml + '</div>';
     }
-    if (hs.lifted && hs.items[hs.i]) html += '<span class="cap-line">Moving ' + esc(app(hs.items[hs.i].id).name) + ' \u00b7 Arrows move, OK places, Back cancels</span>';
-    else if (S.c.apps !== 'icons' && hs.items[hs.i] && (S.c.layout === 'list' ? photoLabel(hs.items[hs.i].id, false).size < 88 || photoLabel(hs.items[hs.i].id, false).ellipsis : hs.zone === 'apps' && reducedDockLabel(hs.items[hs.i].id))) html += '<span class="cap-line full-name">' + esc(app(hs.items[hs.i].id).name) + '</span>';
+    if (!hs.lifted && S.c.apps !== 'icons' && hs.items[hs.i] && (S.c.layout === 'list' ? photoLabel(hs.items[hs.i].id, false).size < 88 || photoLabel(hs.items[hs.i].id, false).ellipsis : hs.zone === 'apps' && reducedDockLabel(hs.items[hs.i].id))) html += '<span class="cap-line full-name">' + esc(app(hs.items[hs.i].id).name) + '</span>';
     setHTML(caption, html);
   }
 
@@ -1801,6 +1801,7 @@
     });
     rows.forEach(function (row, r) {
       if (row.showTitle && g.showLabels) {
+        if (r > 0) renderItems.push({ key: 'cat-div-' + row.cat, isDivider: true, row: r });
         renderItems.push({ key: 'cat-' + row.cat, isCat: true, title: row.title, row: r, span: row.catSpan || 1, active: (tileFocus || tileSel) && row.cat === activeCat });
       }
       row.items.forEach(function (entry) { renderItems.push(entry); });
@@ -1809,7 +1810,7 @@
     var activeRowLen = rows[activeRow] ? rows[activeRow].items.length : g.vis;
     var activeRowOff = !g.showLabels ? Math.round((g.vis - activeRowLen) * g.pitch / 2) : 0;
 
-    dock.className = 'dock ds-' + (S.c.dockStyle || 'categorized') + (empty ? ' is-empty' : '');
+    dock.className = 'dock ds-' + (S.c.dockStyle || 'categorized') + (empty ? ' is-empty' : '') + (hs.lifted ? ' is-reordering' : '');
     dock.style.left = g.x + 'px'; dock.style.top = g.y + 'px'; dock.style.width = g.w + 'px'; dock.style.height = g.h + 'px';
     dock.style.setProperty('--tile-w', g.tw + 'px'); dock.style.setProperty('--tile-h', g.th + 'px'); dock.style.setProperty('--dock-h', g.h + 'px');
     dock.style.setProperty('--nudge-top', ((g.th - 48) / 2) + 'px');
@@ -1822,6 +1823,14 @@
     shelf.className = 'shelf';
 
     keyed(track, empty ? [] : renderItems, function (el, it) {
+      if (it.isDivider) {
+        el.className = 'cat-divider';
+        el.style.width = (g.shelf - 24) + 'px';
+        el.style.transform = 'translate3d(12px,' + (16 + it.row * g.rowPitch - 6) + 'px,0)';
+        el.innerHTML = '';
+        el.removeAttribute('role'); el.removeAttribute('data-z'); el.removeAttribute('data-action');
+        return;
+      }
       if (it.isCat) {
         setContent(el, 'cat|' + it.title + '|' + homeFont(), function () { return '<span class="cat-row-text">' + esc(it.title) + '</span>'; });
         el.className = 'cat-row-label' + (it.active ? ' is-active' : '');
@@ -1866,6 +1875,14 @@
       dockAction.removeAttribute('data-z'); dockAction.removeAttribute('data-action');
     }
     setHTML(dockEmpty, empty ? '<p>No apps on Home</p><button type="button" tabindex="-1" class="btn' + (hs.zone === 'empty' ? ' is-focus' : '') + '" data-z="empty" data-i="0" data-action="home.add-apps">' + icon('plus') + '<span>Add apps</span></button>' : '');
+    if (hs.lifted && focusItem && focusItem.id) {
+      var barTop = Math.min(g.y + g.h + 24, 984);
+      moveBar.style.top = barTop + 'px';
+      setHTML(moveBar, '<span class="move-app">' + esc(app(focusItem.id).name) + '</span><span class="move-sep" aria-hidden="true"></span><span class="move-item"><span class="move-key move-key-ico">' + icon('moveArrows') + '</span><span>Move</span></span><span class="move-item"><span class="move-key">OK</span><span>Done</span></span><span class="move-item"><span class="move-key">Back</span><span>Cancel</span></span>');
+      moveBar.className = 'move-bar is-on';
+    } else {
+      moveBar.className = 'move-bar';
+    }
   }
 
   function photoModeTransition(compact) {
@@ -1909,6 +1926,7 @@
     el.style.transform = 'translate3d(' + (-x) + 'px,' + (-y) + 'px,0)' + (S.c.bg === 'photo' && S.c.material === 'tint' && !REDUCED_MOTION ? ' scale(1.04)' : '');
   }
   function renderList(hs) {
+    moveBar.className = 'move-bar';
     hydrateSecondaryBundle(S.c, top().id === 'wallpaper');
     var items = hs.items, n = items.length, compact = hs.mode === 'arrange', pitch = compact ? PH_COMPACT_PITCH : PH_PITCH;
     var anchor = clamp(hs.i, 0, Math.max(0, n - 1)), first, off, width, slot, y, s, label, aw, plateState;
@@ -2026,7 +2044,7 @@
         + command({ action: 'settings.retry', label: 'Try again' }, '<span>Try again</span>', 'setting-retry');
     }
     setHTML(appearanceStatus, status);
-    hint = selected.disabled ? '' : selected.action === 'settings.back' ? 'Return to ' + (t.group === 'rotation' ? 'Background' : 'Settings') : selected.action === 'settings.retry' ? 'Retry this change' : selected.axis ? 'Apply selected setting' : selected.action.indexOf('input.port.') === 0 ? 'Configure this input port' : selected.action.indexOf('input.switch.') === 0 ? 'Switch TV to this input' : selected.action.indexOf('input.') === 0 ? 'Apply input setting' : selected.action === 'background.wallpaper' ? 'Choose a wallpaper' : selected.action === 'background.rotation' ? 'Choose a rotation interval' : 'Open on the TV';
+    hint = selected.disabled ? '' : selected.action === 'settings.back' ? 'Back to ' + (t.group === 'rotation' ? 'Background' : 'Settings') : selected.action === 'settings.retry' ? 'Retry this change' : selected.axis ? 'Apply' : selected.action.indexOf('input.port.') === 0 ? 'Select input' : selected.action.indexOf('input.switch.') === 0 ? 'Switch input' : selected.action.indexOf('input.') === 0 ? 'Apply' : selected.action === 'background.wallpaper' ? 'Choose a wallpaper' : selected.action === 'background.rotation' ? 'Choose a rotation interval' : 'Open on the TV';
     setHTML(appearanceDesc, hint ? '<span class="remote-key">OK</span><span>' + esc(hint) + '</span>' : '');
   }
   function renderWallpaper(t) {
@@ -2062,7 +2080,7 @@
     status = '<p class="wallpaper-preview-name"><span>' + esc(shown.name) + '</span><span class="wallpaper-count">' + (wallIndex(shown.id) + 1) + ' of ' + WALLS.length + '</span></p><p class="wallpaper-preview-state' + (t.failedId ? ' setting-error' : '') + '">' + esc(note) + '</p>';
     if (t.failedId) status += '<button type="button" tabindex="-1" class="setting-choice setting-retry' + (t.f.zone === 'retry' ? ' is-focus' : '') + '" data-z="wall-retry" data-action="wallpaper.retry">Try again</button>';
     setHTML(appearanceStatus, status);
-    hint = t.f.zone === 'back' ? 'Return to Background' : t.f.zone === 'retry' ? 'Retry this photo' : 'Apply selected photo';
+    hint = t.f.zone === 'back' ? 'Back to Background' : t.f.zone === 'retry' ? 'Retry this photo' : 'Apply wallpaper';
     if (t.f.zone === 'photo' && candidate.id === S.c.wall && !S.pending && !t.failedId) hint = '';
     setHTML(appearanceDesc, hint ? '<span class="remote-key">OK</span><span>' + hint + '</span>' : '');
   }
@@ -2121,7 +2139,7 @@
         + '<div class="row-cue home-before" data-slot="homeBefore" aria-hidden="true">' + icon('up') + '</div><div class="row-cue home-after" data-slot="homeAfter" aria-hidden="true">' + icon('down') + '</div>'
         + '<div class="row-cue editor-before" data-slot="otherBefore" aria-hidden="true">' + icon('up') + '</div><div class="row-cue editor-after" data-slot="otherAfter" aria-hidden="true">' + icon('down') + '</div>';
     },
-    settings: function () { return '<h2 class="s-title">Settings</h2><div class="settings-overview" data-slot="list"></div><p class="settings-overview-hint"><span class="remote-key">OK</span><span>Open selected group</span></p>'; },
+    settings: function () { return '<h2 class="s-title">Settings</h2><div class="settings-overview" data-slot="list"></div><p class="settings-overview-hint"><span class="remote-key">OK</span><span>Select</span><span class="hint-sep" aria-hidden="true"></span><span class="remote-key">Back</span><span>Home</span></p>'; },
     message: function (t) {
       var m = messageContent(t);
       return '<h2 class="msg-title">' + esc(m.title) + '</h2><p class="msg-line">' + esc(m.line) + '</p><p class="msg-note">' + esc(m.note) + '</p><div class="msg-acts" data-slot="acts"></div>';
@@ -2164,7 +2182,7 @@
       hTop = clamp(hTop, 0, Math.max(0, H.length - visH));
       t.homeTop = hTop; hTopPx = hTop * ED_ROW;
       var hint = catalog.error ? catalog.error : catalog.loading ? 'Loading installed apps…' : f.zone === 'head' && f.h === 0 ? undoCaption() : f.zone === 'home' && f.part === 'remove' ? (H.length <= 1 ? LAST : app(H[f.i]).name + ' stays installed.') : '';
-      setHTML(el.sub, editStatus(hint, t.lifted ? 'Moving ' + app(t.lifted.id).name + '. OK places it, Back puts it back.' : ''));
+      setHTML(el.sub, editStatus(hint, t.lifted ? 'Reordering ' + app(t.lifted.id).name + ' \u00b7 OK to place \u00b7 Back to cancel' : ''));
       setHTML(el.head, headButtons([['undo', 'Undo', S.undo.length ? '' : 'is-idle', 'undo'], ['done', 'Done', '', 'check']], f.zone === 'head' ? f.h : -1, 'editor'));
       el.head.className = 's-head' + (f.zone === 'head' ? ' is-awake' : '');
       setHTML(el.lh, 'On Home <span class="s-count">' + S.c.home.length + ' of ' + CAP + '</span>');
