@@ -15,7 +15,7 @@
     'XtU8fQk2gN.ESPN', 'ZmmGjO6VKO.slingtv', 'VtuWAiZdHN.STARZPlay', 'ckfgqqzvt0.dplus',
     'kk8MbItQ0H.VUDU', 'Jz7aUrV2Q4.Twitch', 'OK2Rdkjmsi.IMDbTV', 'Ob3XhAVMu6.amcplus',
     'KaLitts8bq.tenplaySamsungTizen', 'eYuOiOLYQX.KayoSports', 'Ne2ZsPWdKl.9NOW',
-    '3KA0pm7a7V.TubiTV', 'rJeHak5zRg.Spotify', 'icp4AvUPiA.7plus'];
+    '3KA0pm7a7V.TubiTV', 'rJeHak5zRg.Spotify', 'icp4AvUPiA.7plus', 'kIciSQlYEM.plex'];
   var CONSUMER_SYSTEM = ['org.tizen.browser', 'com.microsoft.copilot'];
   var EXTRA_BRANDS = {
     'rJeHak5zRg.Spotify': 'spotify', '5b8c3eb16b.BeamCTVDev': 'hbomax', 'cj37Ni3qXM.HBONow': 'hbomax',
@@ -26,9 +26,10 @@
     'AQKO41xyKP.AmazonAlexa': 'amazonalexa', 'org.tizen.browser': 'internet',
     'com.samsung.tv.knox-browser': 'internet', 'niftytizen.NiftyGateway': 'niftygateway',
     'kupCeIdDkX.HueSync': 'huesync', 'GHI3a0zMSx.XboxGamePass': 'xbox',
-    'w0wZu3xkQq.GeForceNOW': 'geforcenow', 'CmeyUlnhYY.LunaWebApp': 'luna'
+    'w0wZu3xkQq.GeForceNOW': 'geforcenow', 'CmeyUlnhYY.LunaWebApp': 'luna',
+    'kIciSQlYEM.plex': 'plex', 'kIciSQlYEM.Plex': 'plex', '3201512006963': 'plex'
   };
-  var CLEAN_NAMES = {'rJeHak5zRg.Spotify': 'Spotify', '3KA0pm7a7V.TubiTV': 'Tubi', 'gzcc4LRFBF.Peacock': 'Peacock'};
+  var CLEAN_NAMES = {'rJeHak5zRg.Spotify': 'Spotify', '3KA0pm7a7V.TubiTV': 'Tubi', 'gzcc4LRFBF.Peacock': 'Peacock', 'kIciSQlYEM.plex': 'Plex', 'kIciSQlYEM.Plex': 'Plex'};
   var INTERNAL = ['adplatform.ADPlayer', 'WykOS4t4F0.cmsWebApp', '25emanual3.emanual',
     'd0m1lV1nt2.emanual', '2022ePop01.SmartTV',
     'ZODRT12q2l.WebAccountExtension', 'ByJlgt0XeD.CastSettingsApp', 'tv6pbVMQFF.PrivacyChoices',
@@ -181,7 +182,8 @@
           if (!primary && /(?:service|worker|preview|promotion|plugin|launcher|test|sdk|^ep[ -]|factory|daemon)/i.test(a.name + ' ' + a.id)) return;
           if (/-dummy$/.test(a.id) || a.id === 'com.samsung.tv.cobalt-yt') return;
           seen[a.id] = true;
-          result.push({ appId: a.id, name: CLEAN_NAMES[a.id] || a.name, brand: known[a.id] || EXTRA_BRANDS[a.id] || '', icon: a.iconPath || '', rank: primary ? Object.keys(IDS).indexOf(known[a.id]) : (stream ? 20 : 30) });
+          var resolvedBrand = known[a.id] || EXTRA_BRANDS[a.id] || ((/(?:^|\.)plex$/i.test(a.id) || /^\s*plex\s*$/i.test(a.name)) ? 'plex' : '');
+          result.push({ appId: a.id, name: CLEAN_NAMES[a.id] || a.name, brand: resolvedBrand, icon: a.iconPath || '', rank: primary ? Object.keys(IDS).indexOf(known[a.id]) : (stream ? 20 : 30) });
         });
         result.sort(function (a, b) { return a.rank - b.rank || a.name.toLowerCase().localeCompare(b.name.toLowerCase()); });
         finish(null, result);

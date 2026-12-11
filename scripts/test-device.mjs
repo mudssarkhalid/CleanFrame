@@ -60,14 +60,16 @@ test('regional streaming apps stay distinct and system helpers stay hidden', () 
     { id: '9Ur5IzDKqV.TizenYouTube', name: 'YouTube', show: false },
     { id: 'PvWgqxV3Xa.YouTubeTV', name: 'YouTube TV', show: false },
     { id: 'cj37Ni3qXM.HBONow', name: 'HBO Max', show: false },
+    { id: 'kIciSQlYEM.plex', name: 'Plex', show: true },
     { id: '2022ePop01.SmartTV', name: 'Smart TV', show: true },
     { id: 'd0m1lV1nt2.emanual', name: 'User Guide', show: true },
     { id: 'Hidden1234.Consumer', name: 'Hidden app', show: false }
   ]);
-  assert.equal(apps.length, 3);
+  assert.equal(apps.length, 4);
   assert.equal(apps.find(a => a.name === 'YouTube').brand, 'youtube');
   assert.equal(apps.find(a => a.name === 'YouTube TV').brand, '');
   assert.equal(apps.find(a => a.name === 'HBO Max').brand, 'hbomax');
+  assert.equal(apps.find(a => a.name === 'Plex').brand, 'plex');
 });
 
 test('launch keeps its eight-second deadline independently of discovery', () => {

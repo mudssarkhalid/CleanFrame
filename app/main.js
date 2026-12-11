@@ -415,16 +415,18 @@
     'AQKO41xyKP.AmazonAlexa': 'amazonalexa', 'org.tizen.browser': 'internet',
     'com.samsung.tv.knox-browser': 'internet', 'niftytizen.NiftyGateway': 'niftygateway',
     'kupCeIdDkX.HueSync': 'huesync', 'GHI3a0zMSx.XboxGamePass': 'xbox',
-    'w0wZu3xkQq.GeForceNOW': 'geforcenow', 'CmeyUlnhYY.LunaWebApp': 'luna'
+    'w0wZu3xkQq.GeForceNOW': 'geforcenow', 'CmeyUlnhYY.LunaWebApp': 'luna',
+    'kIciSQlYEM.plex': 'plex', 'kIciSQlYEM.Plex': 'plex', '3201512006963': 'plex'
   };
-  var CLEAN_NAMES = {'rJeHak5zRg.Spotify': 'Spotify', '3KA0pm7a7V.TubiTV': 'Tubi', 'gzcc4LRFBF.Peacock': 'Peacock'};
-  var KNOWN_BRANDS = ['hbomax', 'spotify', 'tubi', 'hulu', 'paramountplus', 'crunchyroll', 'peacock', 'youtubetv', 'espn', 'slingtv', 'twitch', 'amcplus', 'plutotv', 'fubotv', 'amazonalexa', 'internet', 'niftygateway', 'huesync', 'xbox', 'geforcenow', 'luna'];
+  var CLEAN_NAMES = {'rJeHak5zRg.Spotify': 'Spotify', '3KA0pm7a7V.TubiTV': 'Tubi', 'gzcc4LRFBF.Peacock': 'Peacock', 'kIciSQlYEM.plex': 'Plex', 'kIciSQlYEM.Plex': 'Plex'};
+  var KNOWN_BRANDS = ['hbomax', 'spotify', 'tubi', 'hulu', 'paramountplus', 'crunchyroll', 'peacock', 'youtubetv', 'espn', 'slingtv', 'twitch', 'amcplus', 'plutotv', 'fubotv', 'amazonalexa', 'internet', 'niftygateway', 'huesync', 'xbox', 'geforcenow', 'luna', 'plex'];
   function rowMax() { return S.c && S.c.dockStyle === 'compact' ? 10 : 7; }
   var CAT_MEDIA = ['spotify', 'youtube', 'applemusic', 'hdmi1', 'hdmi2', 'hdmi3', 'hdmi4', 'livetv'];
   var CAT_TITLES = ['Streaming', 'Media'];
   var HIDDEN_FROM_DEFAULT_HOME = ['niftytizen.NiftyGateway', 'org.tizen.browser', 'AQKO41xyKP.AmazonAlexa', 'com.samsung.tv.knox-browser', 'com.samsung.tv.gallery', 'org.tizen.smartthings'];
-  function resolveBrand(brand, appId, id) {
+  function resolveBrand(brand, appId, id, name) {
     var b = EXTRA_BRANDS[appId] || EXTRA_BRANDS[id] || brand || '';
+    if (!b && (/(?:^|\.)plex$/i.test(String(appId || id || '')) || /^\s*plex\s*$/i.test(String(name || '')))) b = 'plex';
     return KNOWN_BRANDS.indexOf(b) >= 0 ? b : '';
   }
   function copyRowMap(map) {
@@ -565,7 +567,7 @@
     syncSourceApps({ inputs: inputs });
     records.slice(0, 256).forEach(function (a) {
       if (!a || !safeId(a.id) || !safeId(a.appId) || typeof a.name !== 'string' || !a.name.trim() || app(a.id)) return;
-      var brand = resolveBrand(a.brand, a.appId, a.id);
+      var brand = resolveBrand(a.brand, a.appId, a.id, a.name);
       APPS.push({ id: a.id, appId: a.appId, name: (CLEAN_NAMES[a.appId] || a.name).slice(0, 160), brand: brand, mark: !!brand, icon: safeIcon(a.icon) });
     });
     if (s.categorizedV2 || s.categorizedV1) {
@@ -737,7 +739,7 @@
         if (!safeId(id) || !safeId(entry.appId) || ALPHA.indexOf(id) >= 0) return;
         a = app(id);
         if (!a) { a = { id: id }; APPS.push(a); }
-        a.appId = entry.appId; a.brand = entry.brand || ''; a.mark = !!entry.brand;
+        a.appId = entry.appId; a.brand = entry.brand || resolveBrand('', entry.appId, id, entry.name) || ''; a.mark = !!a.brand;
         a.icon = safeIcon(entry.icon);
         a.name = PRIMARY.indexOf(id) >= 0 ? PRIMARY_APPS[PRIMARY.indexOf(id)].name : String(entry.name).slice(0, 160);
         ALPHA.push(id);
