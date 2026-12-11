@@ -1032,7 +1032,7 @@
     if (!bundle || bundle.key !== bundleKey({ wall: w.id, material: S.c.material })) { t.applyPending = w.id; loadWallpaperPreview(t); return; }
     c = next(S.c.home.slice(), S.c.recent.slice()); c.wall = w.id;
     if (!write(c, 'Wallpaper ' + w.name)) { failWallpaper(t, w.id, true, bundle); return; }
-    installBundle(bundle, c); committedBundle = bundle; S.previewBundle = null;
+    installBundle(bundle, c); committedBundle = bundle; S.previewBundle = null; scheduleHydrate(c, wallToken, false);
     t.failedId = null; t.failedApply = false; t.retryBundle = null;
   }
   function loadWallpaperPreview(t) {
@@ -1781,7 +1781,7 @@
       utPlateKey = null;
       return;
     }
-    hydrateSecondaryBundle(S.c, top().id === 'wallpaper');
+    hydrateSecondaryBundle(shownLook(), top().id === 'wallpaper');
     r = button.getBoundingClientRect(); sr = sceneEl.getBoundingClientRect(); scale = sr.width / 1920 || 1;
     y = (r.top - sr.top) / scale + 2;
     if (S.c.layout === 'list') {
@@ -1990,7 +1990,7 @@
   }
   function renderList(hs) {
     moveBar.className = 'move-bar';
-    hydrateSecondaryBundle(S.c, top().id === 'wallpaper');
+    hydrateSecondaryBundle(shownLook(), top().id === 'wallpaper');
     var items = hs.items, n = items.length, compact = hs.mode === 'arrange', pitch = compact ? PH_COMPACT_PITCH : PH_PITCH;
     var anchor = clamp(hs.i, 0, Math.max(0, n - 1)), first, off, width, slot, y, s, label, aw, plateState;
     var rowFocus = hs.zone === 'apps' || hs.zone === 'tiles', remembered = hs.zone === 'act' || hs.zone === 'ctl' || hs.zone === 'preview';
@@ -2049,7 +2049,7 @@
      scrollers let transforms animate. */
   function renderSheet(t, sheet) {
     var key;
-    if (sheet || isSettingsDetail(t)) hydrateSecondaryBundle(S.c, false);
+    if (sheet || isSettingsDetail(t)) hydrateSheetBg(S.c);
     sheetEl.hidden = !(sheet || isSettingsDetail(t));
     sheetView.hidden = !sheet;
     if (sheet) sheetView.setAttribute('aria-modal', 'true');
@@ -2339,6 +2339,16 @@
   }
   function swapImg(k, im) { var old = IMG[k]; if (old === im) return; im.style.cssText = old.style.cssText; if (old.id) im.id = old.id; old.parentNode.replaceChild(im, old); IMG[k] = im; }
   function bundleKey(look) { return look.wall + '|' + look.material; }
+  function shownLook() { return S.shown && S.shown.bg === 'photo' ? S.shown : S.c; }
+  function hydrateSheetBg(look) {
+    if (!look || look.bg !== 'photo' || !wall(look.wall)) return;
+    var bgSrc = WP + look.wall + '-panel.jpg';
+    if (!IMG.bg || IMG.bg._src !== bgSrc) {
+      var im = makeImg(IMG.bg ? IMG.bg.className : 'sheet-bg', bgSrc, true);
+      swapImg('bg', im);
+      if (committedBundle && committedBundle.key === bundleKey(look)) committedBundle.imgs.bg = im;
+    }
+  }
   function hydrateSecondaryBundle(look, skipBg) {
     if (!look || look.bg !== 'photo' || !wall(look.wall)) return;
     var fSrc = fieldSrc(look.wall, look.material), mSrc = matSrc(look.wall, look.material);
@@ -2372,7 +2382,7 @@
   function loadBundle(look, token, done, criticalOnly) {
     var imgs = { photo: makeImg('photo', WP + look.wall + '.jpg') }, keys, left, allOk = true, fSrc;
     if (criticalOnly) {
-      if (look.layout === 'list') imgs.field = makeImg('ph-field-img', fieldSrc(look.wall, look.material));
+      if (look.layout === 'list') { imgs.field = makeImg('ph-field-img', fieldSrc(look.wall, look.material)); imgs.fieldAlt = makeImg('ph-field-img', fieldSrc(look.wall, look.material)); }
       else if (materialApplies(look)) imgs.mat = makeImg('mat-img', matSrc(look.wall, look.material));
     } else {
       fSrc = fieldSrc(look.wall, look.material);
