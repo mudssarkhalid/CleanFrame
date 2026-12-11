@@ -7,7 +7,8 @@
     "pos": "50% 50%",
     "tone": "light",
     "credit": "Ganapathy Kumar",
-    "source": "https://unsplash.com/photos/n4VMQZIkgDg"
+    "source": "https://unsplash.com/photos/n4VMQZIkgDg",
+    "category": "nature"
   },
   {
     "id": "cove",
@@ -17,7 +18,8 @@
     "pos": "50% 50%",
     "tone": "light",
     "credit": "Joshua Wordel",
-    "source": "https://unsplash.com/photos/1L_5PT7EKzU"
+    "source": "https://unsplash.com/photos/1L_5PT7EKzU",
+    "category": "nature"
   },
   {
     "id": "forest",
@@ -27,7 +29,8 @@
     "pos": "50% 50%",
     "tone": "dark",
     "credit": "Dejan Zakic",
-    "source": "https://unsplash.com/photos/rr2EF3J5F2Y"
+    "source": "https://unsplash.com/photos/rr2EF3J5F2Y",
+    "category": "nature"
   },
   {
     "id": "valley",
@@ -37,7 +40,8 @@
     "pos": "50% 50%",
     "tone": "dark",
     "credit": "Aniket Deole",
-    "source": "https://unsplash.com/photos/M6XC789HLe8"
+    "source": "https://unsplash.com/photos/M6XC789HLe8",
+    "category": "nature"
   },
   {
     "id": "night",
@@ -47,7 +51,8 @@
     "pos": "50% 50%",
     "tone": "light",
     "credit": "Mohammad Alizade",
-    "source": "https://unsplash.com/photos/4wzRuAb-KWs"
+    "source": "https://unsplash.com/photos/4wzRuAb-KWs",
+    "category": "nocturne"
   },
   {
     "id": "peaks",
@@ -57,7 +62,8 @@
     "pos": "50% 50%",
     "tone": "dark",
     "credit": "John Rodenn Castillo",
-    "source": "https://unsplash.com/photos/rQqWOHZ96OM"
+    "source": "https://unsplash.com/photos/rQqWOHZ96OM",
+    "category": "nature"
   },
   {
     "id": "bridge",
@@ -67,7 +73,8 @@
     "pos": "50% 50%",
     "tone": "dark",
     "credit": "Justin Wolff",
-    "source": "https://unsplash.com/photos/pbp_Ww2cewA"
+    "source": "https://unsplash.com/photos/pbp_Ww2cewA",
+    "category": "architecture"
   },
   {
     "id": "ridge",
@@ -77,7 +84,8 @@
     "pos": "50% 50%",
     "tone": "dark",
     "credit": "Cristina Gottardi",
-    "source": "https://unsplash.com/photos/wndpWTiDuT0"
+    "source": "https://unsplash.com/photos/wndpWTiDuT0",
+    "category": "nature"
   },
   {
     "id": "golden",
@@ -87,7 +95,8 @@
     "pos": "50% 50%",
     "tone": "dark",
     "credit": "Karthik Sreenivas",
-    "source": "https://unsplash.com/photos/tmtkhWbgMu8"
+    "source": "https://unsplash.com/photos/tmtkhWbgMu8",
+    "category": "nature"
   },
   {
     "id": "summit",
@@ -97,7 +106,8 @@
     "pos": "50% 50%",
     "tone": "dark",
     "credit": "Rudra Gupta",
-    "source": "https://unsplash.com/photos/PuTSzJJ-qyU"
+    "source": "https://unsplash.com/photos/PuTSzJJ-qyU",
+    "category": "nature"
   },
   {
     "id": "goldcoast",
@@ -107,7 +117,8 @@
     "pos": "50% 50%",
     "tone": "light",
     "credit": "City of Gold Coast",
-    "source": "https://unsplash.com/photos/YiaGblobOGI"
+    "source": "https://unsplash.com/photos/YiaGblobOGI",
+    "category": "architecture"
   },
   {
     "id": "sydney",
@@ -117,7 +128,8 @@
     "pos": "50% 50%",
     "tone": "light",
     "credit": "Caleb",
-    "source": "https://unsplash.com/photos/JmuyB_LibRo"
+    "source": "https://unsplash.com/photos/JmuyB_LibRo",
+    "category": "architecture"
   },
   {
     "id": "amber",
@@ -127,7 +139,8 @@
     "pos": "50% 50%",
     "tone": "light",
     "credit": "Chris Barbalis",
-    "source": "https://unsplash.com/photos/vazZtmYFgFY"
+    "source": "https://unsplash.com/photos/vazZtmYFgFY",
+    "category": "nature"
   },
   {
     "id": "mint",
@@ -137,7 +150,8 @@
     "pos": "50% 50%",
     "tone": "light",
     "credit": "MagicPattern",
-    "source": "https://unsplash.com/photos/87PP9Zd7MNo"
+    "source": "https://unsplash.com/photos/87PP9Zd7MNo",
+    "category": "abstract"
   },
   {
     "id": "alpine",
@@ -147,6 +161,161 @@
     "pos": "50% 50%",
     "tone": "light",
     "credit": "Cristina Gottardi",
-    "source": "https://unsplash.com/photos/CSpjU6hYo_0"
+    "source": "https://unsplash.com/photos/CSpjU6hYo_0",
+    "category": "nature"
+  },
+  {
+    "id": "basalt",
+    "name": "Basalt shore",
+    "category": "nature",
+    "src": "assets/wallpapers/basalt.jpg",
+    "thumb": "assets/wallpapers/basalt-thumb.jpg",
+    "pos": "50% 50%",
+    "tone": "light",
+    "credit": "CleanFrame Studio",
+    "source": "CleanFrame Curated Collection"
+  },
+  {
+    "id": "redwood",
+    "name": "Redwood fog",
+    "category": "nature",
+    "src": "assets/wallpapers/redwood.jpg",
+    "thumb": "assets/wallpapers/redwood-thumb.jpg",
+    "pos": "50% 50%",
+    "tone": "light",
+    "credit": "CleanFrame Studio",
+    "source": "CleanFrame Curated Collection"
+  },
+  {
+    "id": "brutalist",
+    "name": "Brutalist light",
+    "category": "architecture",
+    "src": "assets/wallpapers/brutalist.jpg",
+    "thumb": "assets/wallpapers/brutalist-thumb.jpg",
+    "pos": "50% 50%",
+    "tone": "light",
+    "credit": "CleanFrame Studio",
+    "source": "CleanFrame Curated Collection"
+  },
+  {
+    "id": "travertine",
+    "name": "Travertine arch",
+    "category": "architecture",
+    "src": "assets/wallpapers/travertine.jpg",
+    "thumb": "assets/wallpapers/travertine-thumb.jpg",
+    "pos": "50% 50%",
+    "tone": "light",
+    "credit": "CleanFrame Studio",
+    "source": "CleanFrame Curated Collection"
+  },
+  {
+    "id": "pavilion",
+    "name": "Glass pavilion",
+    "category": "architecture",
+    "src": "assets/wallpapers/pavilion.jpg",
+    "thumb": "assets/wallpapers/pavilion-thumb.jpg",
+    "pos": "50% 50%",
+    "tone": "light",
+    "credit": "CleanFrame Studio",
+    "source": "CleanFrame Curated Collection"
+  },
+  {
+    "id": "monolith",
+    "name": "Monolith stairs",
+    "category": "architecture",
+    "src": "assets/wallpapers/monolith.jpg",
+    "thumb": "assets/wallpapers/monolith-thumb.jpg",
+    "pos": "50% 50%",
+    "tone": "light",
+    "credit": "CleanFrame Studio",
+    "source": "CleanFrame Curated Collection"
+  },
+  {
+    "id": "obsidian",
+    "name": "Obsidian silk",
+    "category": "abstract",
+    "src": "assets/wallpapers/obsidian.jpg",
+    "thumb": "assets/wallpapers/obsidian-thumb.jpg",
+    "pos": "50% 50%",
+    "tone": "light",
+    "credit": "CleanFrame Studio",
+    "source": "CleanFrame Curated Collection"
+  },
+  {
+    "id": "turrell",
+    "name": "Chromatic mist",
+    "category": "abstract",
+    "src": "assets/wallpapers/turrell.jpg",
+    "thumb": "assets/wallpapers/turrell-thumb.jpg",
+    "pos": "50% 50%",
+    "tone": "light",
+    "credit": "CleanFrame Studio",
+    "source": "CleanFrame Curated Collection"
+  },
+  {
+    "id": "titanium",
+    "name": "Brushed titanium",
+    "category": "abstract",
+    "src": "assets/wallpapers/titanium.jpg",
+    "thumb": "assets/wallpapers/titanium-thumb.jpg",
+    "pos": "50% 50%",
+    "tone": "light",
+    "credit": "CleanFrame Studio",
+    "source": "CleanFrame Curated Collection"
+  },
+  {
+    "id": "tokyorain",
+    "name": "Tokyo rain",
+    "category": "nocturne",
+    "src": "assets/wallpapers/tokyorain.jpg",
+    "thumb": "assets/wallpapers/tokyorain-thumb.jpg",
+    "pos": "50% 50%",
+    "tone": "light",
+    "credit": "CleanFrame Studio",
+    "source": "CleanFrame Curated Collection"
+  },
+  {
+    "id": "eclipse",
+    "name": "Copper eclipse",
+    "category": "nocturne",
+    "src": "assets/wallpapers/eclipse.jpg",
+    "thumb": "assets/wallpapers/eclipse-thumb.jpg",
+    "pos": "50% 50%",
+    "tone": "light",
+    "credit": "CleanFrame Studio",
+    "source": "CleanFrame Curated Collection"
+  },
+  {
+    "id": "aurora",
+    "name": "Nordic aurora",
+    "category": "nocturne",
+    "src": "assets/wallpapers/aurora.jpg",
+    "thumb": "assets/wallpapers/aurora-thumb.jpg",
+    "pos": "50% 50%",
+    "tone": "light",
+    "credit": "CleanFrame Studio",
+    "source": "CleanFrame Curated Collection"
+  },
+  {
+    "id": "sumi",
+    "name": "Sumi ink",
+    "category": "editorial",
+    "src": "assets/wallpapers/sumi.jpg",
+    "thumb": "assets/wallpapers/sumi-thumb.jpg",
+    "pos": "50% 50%",
+    "tone": "light",
+    "credit": "CleanFrame Studio",
+    "source": "CleanFrame Curated Collection"
+  },
+  {
+    "id": "marble",
+    "name": "Nero marble",
+    "category": "editorial",
+    "src": "assets/wallpapers/marble.jpg",
+    "thumb": "assets/wallpapers/marble-thumb.jpg",
+    "pos": "50% 50%",
+    "tone": "light",
+    "credit": "CleanFrame Studio",
+    "source": "CleanFrame Curated Collection"
   }
 ]

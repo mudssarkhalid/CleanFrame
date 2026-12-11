@@ -13,7 +13,8 @@ window.CleanFrameWallpapers = [
     "frostVeil": 0.2,
     "listColumn": 0,
     "dockQuiet": false,
-    "clockMist": false
+    "clockMist": false,
+    "category": "nature"
   },
   {
     "id": "cove",
@@ -28,7 +29,8 @@ window.CleanFrameWallpapers = [
     "frostVeil": 0.12,
     "listColumn": 0,
     "dockQuiet": false,
-    "clockMist": true
+    "clockMist": true,
+    "category": "nature"
   },
   {
     "id": "forest",
@@ -43,7 +45,8 @@ window.CleanFrameWallpapers = [
     "frostVeil": 0.12,
     "listColumn": 0,
     "dockQuiet": false,
-    "clockMist": true
+    "clockMist": true,
+    "category": "nature"
   },
   {
     "id": "valley",
@@ -58,7 +61,8 @@ window.CleanFrameWallpapers = [
     "frostVeil": 0.12,
     "listColumn": 3,
     "dockQuiet": false,
-    "clockMist": false
+    "clockMist": false,
+    "category": "nature"
   },
   {
     "id": "night",
@@ -73,7 +77,8 @@ window.CleanFrameWallpapers = [
     "frostVeil": 0.2,
     "listColumn": 0,
     "dockQuiet": false,
-    "clockMist": false
+    "clockMist": false,
+    "category": "nocturne"
   },
   {
     "id": "peaks",
@@ -90,7 +95,8 @@ window.CleanFrameWallpapers = [
     "dockQuiet": true,
     "clockMist": false,
     "clockInk": "#3a586e",
-    "dockClockInk": "#324f65"
+    "dockClockInk": "#324f65",
+    "category": "nature"
   },
   {
     "id": "bridge",
@@ -105,7 +111,8 @@ window.CleanFrameWallpapers = [
     "frostVeil": 0.44,
     "listColumn": 0,
     "dockQuiet": false,
-    "clockMist": false
+    "clockMist": false,
+    "category": "architecture"
   },
   {
     "id": "ridge",
@@ -120,7 +127,8 @@ window.CleanFrameWallpapers = [
     "frostVeil": 0.12,
     "listColumn": 0,
     "dockQuiet": false,
-    "clockMist": true
+    "clockMist": true,
+    "category": "nature"
   },
   {
     "id": "golden",
@@ -135,7 +143,8 @@ window.CleanFrameWallpapers = [
     "frostVeil": 0.3,
     "listColumn": 2,
     "dockQuiet": true,
-    "clockMist": true
+    "clockMist": true,
+    "category": "nature"
   },
   {
     "id": "summit",
@@ -150,7 +159,8 @@ window.CleanFrameWallpapers = [
     "frostVeil": 0.2,
     "listColumn": 0,
     "dockQuiet": false,
-    "clockMist": false
+    "clockMist": false,
+    "category": "nature"
   },
   {
     "id": "goldcoast",
@@ -165,7 +175,8 @@ window.CleanFrameWallpapers = [
     "frostVeil": 0.2,
     "listColumn": 3,
     "dockQuiet": false,
-    "clockMist": false
+    "clockMist": false,
+    "category": "architecture"
   },
   {
     "id": "sydney",
@@ -180,7 +191,8 @@ window.CleanFrameWallpapers = [
     "frostVeil": 0.44,
     "listColumn": 3,
     "dockQuiet": false,
-    "clockMist": true
+    "clockMist": true,
+    "category": "architecture"
   },
   {
     "id": "amber",
@@ -195,7 +207,8 @@ window.CleanFrameWallpapers = [
     "frostVeil": 0.2,
     "listColumn": 0,
     "dockQuiet": false,
-    "clockMist": false
+    "clockMist": false,
+    "category": "nature"
   },
   {
     "id": "mint",
@@ -210,7 +223,8 @@ window.CleanFrameWallpapers = [
     "frostVeil": 0.44,
     "listColumn": 3,
     "dockQuiet": false,
-    "clockMist": false
+    "clockMist": false,
+    "category": "abstract"
   },
   {
     "id": "alpine",
@@ -223,6 +237,231 @@ window.CleanFrameWallpapers = [
       "br": "light"
     },
     "frostVeil": 0.2,
+    "listColumn": 0,
+    "dockQuiet": false,
+    "clockMist": false,
+    "category": "nature"
+  },
+  {
+    "id": "basalt",
+    "name": "Basalt shore",
+    "category": "nature",
+    "src": "assets/wallpapers/basalt.jpg",
+    "thumb": "assets/wallpapers/basalt-thumb.jpg",
+    "tone": "light",
+    "ut": {
+      "tr": "mist",
+      "br": "light"
+    },
+    "frostVeil": 0.14,
+    "listColumn": 0,
+    "dockQuiet": false,
+    "clockMist": false
+  },
+  {
+    "id": "redwood",
+    "name": "Redwood fog",
+    "category": "nature",
+    "src": "assets/wallpapers/redwood.jpg",
+    "thumb": "assets/wallpapers/redwood-thumb.jpg",
+    "tone": "light",
+    "ut": {
+      "tr": "light",
+      "br": "light"
+    },
+    "frostVeil": 0.12,
+    "listColumn": 0,
+    "dockQuiet": false,
+    "clockMist": false
+  },
+  {
+    "id": "brutalist",
+    "name": "Brutalist light",
+    "category": "architecture",
+    "src": "assets/wallpapers/brutalist.jpg",
+    "thumb": "assets/wallpapers/brutalist-thumb.jpg",
+    "tone": "light",
+    "ut": {
+      "tr": "mist",
+      "br": "light"
+    },
+    "frostVeil": 0.16,
+    "listColumn": 0,
+    "dockQuiet": false,
+    "clockMist": false
+  },
+  {
+    "id": "travertine",
+    "name": "Travertine arch",
+    "category": "architecture",
+    "src": "assets/wallpapers/travertine.jpg",
+    "thumb": "assets/wallpapers/travertine-thumb.jpg",
+    "tone": "light",
+    "ut": {
+      "tr": "light",
+      "br": "mist"
+    },
+    "frostVeil": 0.16,
+    "listColumn": 0,
+    "dockQuiet": false,
+    "clockMist": false
+  },
+  {
+    "id": "pavilion",
+    "name": "Glass pavilion",
+    "category": "architecture",
+    "src": "assets/wallpapers/pavilion.jpg",
+    "thumb": "assets/wallpapers/pavilion-thumb.jpg",
+    "tone": "light",
+    "ut": {
+      "tr": "light",
+      "br": "light"
+    },
+    "frostVeil": 0.14,
+    "listColumn": 0,
+    "dockQuiet": false,
+    "clockMist": false
+  },
+  {
+    "id": "monolith",
+    "name": "Monolith stairs",
+    "category": "architecture",
+    "src": "assets/wallpapers/monolith.jpg",
+    "thumb": "assets/wallpapers/monolith-thumb.jpg",
+    "tone": "light",
+    "ut": {
+      "tr": "light",
+      "br": "light"
+    },
+    "frostVeil": 0.12,
+    "listColumn": 0,
+    "dockQuiet": false,
+    "clockMist": false
+  },
+  {
+    "id": "obsidian",
+    "name": "Obsidian silk",
+    "category": "abstract",
+    "src": "assets/wallpapers/obsidian.jpg",
+    "thumb": "assets/wallpapers/obsidian-thumb.jpg",
+    "tone": "light",
+    "ut": {
+      "tr": "light",
+      "br": "light"
+    },
+    "frostVeil": 0.12,
+    "listColumn": 0,
+    "dockQuiet": false,
+    "clockMist": false
+  },
+  {
+    "id": "turrell",
+    "name": "Chromatic mist",
+    "category": "abstract",
+    "src": "assets/wallpapers/turrell.jpg",
+    "thumb": "assets/wallpapers/turrell-thumb.jpg",
+    "tone": "light",
+    "ut": {
+      "tr": "light",
+      "br": "light"
+    },
+    "frostVeil": 0.12,
+    "listColumn": 0,
+    "dockQuiet": false,
+    "clockMist": false
+  },
+  {
+    "id": "titanium",
+    "name": "Brushed titanium",
+    "category": "abstract",
+    "src": "assets/wallpapers/titanium.jpg",
+    "thumb": "assets/wallpapers/titanium-thumb.jpg",
+    "tone": "light",
+    "ut": {
+      "tr": "light",
+      "br": "light"
+    },
+    "frostVeil": 0.14,
+    "listColumn": 0,
+    "dockQuiet": false,
+    "clockMist": false
+  },
+  {
+    "id": "tokyorain",
+    "name": "Tokyo rain",
+    "category": "nocturne",
+    "src": "assets/wallpapers/tokyorain.jpg",
+    "thumb": "assets/wallpapers/tokyorain-thumb.jpg",
+    "tone": "light",
+    "ut": {
+      "tr": "light",
+      "br": "light"
+    },
+    "frostVeil": 0.12,
+    "listColumn": 0,
+    "dockQuiet": false,
+    "clockMist": false
+  },
+  {
+    "id": "eclipse",
+    "name": "Copper eclipse",
+    "category": "nocturne",
+    "src": "assets/wallpapers/eclipse.jpg",
+    "thumb": "assets/wallpapers/eclipse-thumb.jpg",
+    "tone": "light",
+    "ut": {
+      "tr": "light",
+      "br": "light"
+    },
+    "frostVeil": 0.12,
+    "listColumn": 0,
+    "dockQuiet": false,
+    "clockMist": false
+  },
+  {
+    "id": "aurora",
+    "name": "Nordic aurora",
+    "category": "nocturne",
+    "src": "assets/wallpapers/aurora.jpg",
+    "thumb": "assets/wallpapers/aurora-thumb.jpg",
+    "tone": "light",
+    "ut": {
+      "tr": "light",
+      "br": "light"
+    },
+    "frostVeil": 0.12,
+    "listColumn": 0,
+    "dockQuiet": false,
+    "clockMist": false
+  },
+  {
+    "id": "sumi",
+    "name": "Sumi ink",
+    "category": "editorial",
+    "src": "assets/wallpapers/sumi.jpg",
+    "thumb": "assets/wallpapers/sumi-thumb.jpg",
+    "tone": "light",
+    "ut": {
+      "tr": "light",
+      "br": "light"
+    },
+    "frostVeil": 0.12,
+    "listColumn": 0,
+    "dockQuiet": false,
+    "clockMist": false
+  },
+  {
+    "id": "marble",
+    "name": "Nero marble",
+    "category": "editorial",
+    "src": "assets/wallpapers/marble.jpg",
+    "thumb": "assets/wallpapers/marble-thumb.jpg",
+    "tone": "light",
+    "ut": {
+      "tr": "light",
+      "br": "light"
+    },
+    "frostVeil": 0.12,
     "listColumn": 0,
     "dockQuiet": false,
     "clockMist": false

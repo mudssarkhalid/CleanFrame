@@ -164,6 +164,22 @@
 
   /* ---------- Helpers ---------- */
   function app(id) { for (var i = 0; i < APPS.length; i++) if (APPS[i].id === id) return APPS[i]; return null; }
+  var WALL_CATS = [
+    { id: 'all', name: 'All' },
+    { id: 'nature', name: 'Nature' },
+    { id: 'architecture', name: 'Architecture' },
+    { id: 'abstract', name: 'Abstract' },
+    { id: 'nocturne', name: 'Nocturne' },
+    { id: 'editorial', name: 'Editorial' }
+  ];
+  function wallCatName(cat) {
+    for (var i = 0; i < WALL_CATS.length; i++) if (WALL_CATS[i].id === cat) return WALL_CATS[i].name;
+    return 'Nature';
+  }
+  function filteredWalls(cat) {
+    if (!cat || cat === 'all') return WALLS;
+    return WALLS.filter(function (w) { return (w.category || 'nature') === cat; });
+  }
   function wall(id) { for (var i = 0; i < WALLS.length; i++) if (WALLS[i].id === id) return WALLS[i]; return null; }
   function wallIndex(id) { for (var i = 0; i < WALLS.length; i++) if (WALLS[i].id === id) return i; return 0; }
   function frostClass(w) { var i = [.12, .20, .30, .36, .44].indexOf(w.frostVeil); return i > 0 ? ' fv-' + (i + 1) : ''; }
@@ -861,7 +877,7 @@
   function openWallpaper() {
     var i = wallIndex(S.c.wall);
     S.err = null; S.wallError = null;
-    push({ id: 'wallpaper', i: i, top: clamp(i - 2, 0, Math.max(0, WALLS.length - WALL_VISIBLE)), f: { zone: 'photo' },
+    push({ id: 'wallpaper', cat: 'all', catIdx: 0, i: i, top: clamp(i - 2, 0, Math.max(0, WALLS.length - WALL_VISIBLE)), f: { zone: 'photo' },
       previewTimer: 0, previewDue: null, applyPending: null, failedId: null, failedApply: false, retryBundle: null });
   }
   function isSettingsDetail(t) { return t.id === 'appearance' || t.id === 'wallpaper'; }
@@ -1003,8 +1019,9 @@
     restoreLook();
     if (!bundle) S.wallError = id;
   }
+  function wallpaperList(t) { return filteredWalls(t && t.cat); }
   function applyWallpaper(t, prepared) {
-    var w = WALLS[t.i], c, bundle = prepared || S.previewBundle;
+    var list = wallpaperList(t), w = list[t.i] || WALLS[0], c, bundle = prepared || S.previewBundle;
     if (!prepared && (S.wallPending || t.previewDue || S.wallShown !== w.id || S.wallError)) {
       t.applyPending = w.id;
       if (t.previewDue || S.wallPending !== w.id) { cancelWallpaperTimer(t); loadWallpaperPreview(t); }
@@ -1019,19 +1036,22 @@
     t.failedId = null; t.failedApply = false; t.retryBundle = null;
   }
   function loadWallpaperPreview(t) {
-    var id = WALLS[t.i].id;
+    var list = wallpaperList(t), id = (list[t.i] || WALLS[0]).id;
     cancelWallpaperTimer(t);
     showWall(id, function (ok) {
-      if (top() !== t || WALLS[t.i].id !== id) return;
+      var cur = (wallpaperList(t)[t.i] || WALLS[0]).id;
+      if (top() !== t || cur !== id) return;
       if (!ok) failWallpaper(t, id, t.applyPending === id, null);
       else if (t.applyPending === id) applyWallpaper(t);
       render(); syncRotation();
     });
   }
   function previewWallpaper(t, index, apply, immediate) {
-    var id, target;
+    var list = wallpaperList(t), id, target;
+    if (!list.length) return;
+    index = clamp(index, 0, list.length - 1);
     cancelWallpaperTimer(t); cancelLook();
-    t.i = index; t.f.zone = 'photo'; id = WALLS[index].id;
+    t.i = index; id = list[index].id;
     t.applyPending = apply ? id : null; t.failedId = null; t.failedApply = false; t.retryBundle = null;
     S.err = null; S.wallError = null;
     if (id === S.c.wall && committedBundle) {
@@ -1047,7 +1067,16 @@
     target = lookOf(S.c); target.wall = id;
     S.pending = { patch: { wall: id }, target: target, row: 'bg', preview: true, transient: false, deferred: true };
     t.previewDue = id;
-    t.previewTimer = setTimeout(function () { if (top() === t && WALLS[t.i].id === id) loadWallpaperPreview(t); }, WALL_DELAY);
+    t.previewTimer = setTimeout(function () { if (top() === t && (wallpaperList(t)[t.i] || {}).id === id) loadWallpaperPreview(t); }, WALL_DELAY);
+  }
+  function selectWallpaperCategory(t, catIdx) {
+    t.catIdx = clamp(catIdx, 0, WALL_CATS.length - 1);
+    t.cat = WALL_CATS[t.catIdx].id;
+    var list = wallpaperList(t), idx = 0, j;
+    for (j = 0; j < list.length; j++) if (list[j].id === S.c.wall) { idx = j; break; }
+    t.i = idx;
+    t.top = clamp(idx - 2, 0, Math.max(0, list.length - WALL_VISIBLE));
+    previewWallpaper(t, idx, false);
   }
   function retryWallpaper(t) {
     var apply = t.failedApply, bundle = t.retryBundle;
@@ -1061,17 +1090,28 @@
   }
   V.wallpaper = {
     norm: function (t) {
-      t.i = clamp(t.i, 0, WALLS.length - 1);
+      var list = wallpaperList(t);
+      t.catIdx = clamp(t.catIdx || 0, 0, WALL_CATS.length - 1);
+      t.cat = WALL_CATS[t.catIdx].id;
+      t.i = clamp(t.i, 0, Math.max(0, list.length - 1));
       if (t.f.zone === 'retry' && !t.failedId) t.f.zone = 'photo';
       if (t.i < t.top) t.top = t.i;
       if (t.i >= t.top + WALL_VISIBLE) t.top = t.i - WALL_VISIBLE + 1;
-      t.top = clamp(t.top, 0, Math.max(0, WALLS.length - WALL_VISIBLE));
+      t.top = clamp(t.top, 0, Math.max(0, list.length - WALL_VISIBLE));
     },
     key: function (t, k) {
+      var list = wallpaperList(t);
       if (k === 'back') { closeWallpaper(t); return; }
       if (t.f.zone === 'back') {
         if (k === 'ok') closeWallpaper(t);
-        else if (k === 'down' || k === 'right') t.f.zone = 'photo';
+        else if (k === 'down' || k === 'right') t.f.zone = 'cats';
+        return;
+      }
+      if (t.f.zone === 'cats') {
+        if (k === 'left' && t.catIdx > 0) selectWallpaperCategory(t, t.catIdx - 1);
+        else if (k === 'right' && t.catIdx < WALL_CATS.length - 1) selectWallpaperCategory(t, t.catIdx + 1);
+        else if (k === 'up') t.f.zone = 'back';
+        else if ((k === 'down' || k === 'ok') && list.length) t.f.zone = 'photo';
         return;
       }
       if (t.f.zone === 'retry') {
@@ -1079,17 +1119,21 @@
         else if (k === 'up' || k === 'left') t.f.zone = 'photo';
         return;
       }
-      if (k === 'left' || k === 'up' && t.i === 0) { t.f.zone = 'back'; t.applyPending = null; }
+      if (k === 'left') { t.f.zone = 'back'; t.applyPending = null; }
+      else if (k === 'up' && t.i === 0) { t.f.zone = 'cats'; t.applyPending = null; }
       else if (k === 'up' && t.i > 0) previewWallpaper(t, t.i - 1, false);
-      else if (k === 'down' && t.i < WALLS.length - 1) previewWallpaper(t, t.i + 1, false);
+      else if (k === 'down' && t.i < list.length - 1) previewWallpaper(t, t.i + 1, false);
       else if ((k === 'right' || k === 'down') && t.failedId) t.f.zone = 'retry';
       else if (k === 'ok') { if (t.retryBundle) applyWallpaper(t, t.retryBundle); else applyWallpaper(t); }
     },
     point: function (t, z, i) {
+      var list = wallpaperList(t);
       if (z === 'wall-back') closeWallpaper(t);
       else if (z === 'wall-retry') retryWallpaper(t);
-      else if (z === 'wall-choice' && i >= 0 && i < WALLS.length) {
-        if (i === t.i) { t.f.zone = 'photo'; this.key(t, 'ok'); }
+      else if (z === 'wall-cat' && i >= 0 && i < WALL_CATS.length) { t.f.zone = 'cats'; selectWallpaperCategory(t, i); }
+      else if (z === 'wall-choice' && i >= 0 && i < list.length) {
+        t.f.zone = 'photo';
+        if (i === t.i) this.key(t, 'ok');
         else previewWallpaper(t, i, true);
       }
     }
@@ -2072,15 +2116,17 @@
     appearanceTitle.textContent = 'Wallpaper';
     appearanceRows.className = 'appearance-rows wallpaper-picker';
     setHTML(appearanceBack, '<button type="button" tabindex="-1" class="setting-choice setting-back' + (t.f.zone === 'back' ? ' is-focus' : '') + '" data-z="wall-back" data-action="wallpaper.back">' + icon('left') + '<span>Background</span></button>');
-    setHTML(appearanceRows, '<div class="wallpaper-edge wallpaper-before" aria-hidden="true">' + icon('up') + '</div><div class="wallpaper-list" role="radiogroup" aria-label="Wallpaper"><div class="wallpaper-rows"></div></div><div class="wallpaper-edge wallpaper-after" aria-hidden="true">' + icon('down') + '</div>');
-    var rows = appearanceRows.querySelector('.wallpaper-rows'), shown = wall(S.wallShown) || wall(S.c.wall), candidate = WALLS[t.i], status, note, hint;
-    keyed(rows, WALLS.map(function (w) { return { key: w.id, wall: w }; }), function (row, item, i) {
-      var visible = i >= t.top && i < t.top + WALL_VISIBLE, w = item.wall, image;
-      setContent(row, w.id + '|' + visible, function () { return '<span class="wallpaper-thumb">' + (visible ? '<img decoding="async" src="' + WP + w.id + '-thumb.jpg" alt="">' : '') + '</span><span class="setting-copy"><span class="setting-name">' + esc(w.name) + '</span></span><span class="setting-tick" aria-hidden="true"></span>'; });
+    setHTML(appearanceRows, '<div class="wallpaper-cats" role="tablist" aria-label="Wallpaper categories">' + WALL_CATS.map(function (c, idx) {
+      return '<button type="button" tabindex="-1" role="tab" aria-selected="' + String(t.cat === c.id) + '" class="wallpaper-cat' + (t.cat === c.id ? ' is-applied' : '') + (t.f.zone === 'cats' && t.catIdx === idx ? ' is-focus' : '') + '" data-z="wall-cat" data-i="' + idx + '" data-action="wallpaper.cat.' + c.id + '">' + esc(c.name) + '</button>';
+    }).join('') + '</div><div class="wallpaper-list-wrap"><div class="wallpaper-edge wallpaper-before" aria-hidden="true">' + icon('up') + '</div><div class="wallpaper-list" role="radiogroup" aria-label="Wallpaper"><div class="wallpaper-rows"></div></div><div class="wallpaper-edge wallpaper-after" aria-hidden="true">' + icon('down') + '</div></div>');
+    var list = wallpaperList(t), rows = appearanceRows.querySelector('.wallpaper-rows'), shown = wall(S.wallShown) || wall(S.c.wall), candidate = list[t.i] || WALLS[0], status, note, hint, showCatTag = t.cat === 'all';
+    keyed(rows, list.map(function (w) { return { key: w.id, wall: w }; }), function (row, item, i) {
+      var visible = i >= t.top && i < t.top + WALL_VISIBLE, w = item.wall, image, catName = wallCatName(w.category);
+      setContent(row, w.id + '|' + visible + '|' + showCatTag, function () { return '<span class="wallpaper-thumb">' + (visible ? '<img decoding="async" src="' + WP + w.id + '-thumb.jpg" alt="">' : '') + '</span><span class="setting-copy"><span class="setting-name">' + esc(w.name) + '</span>' + (showCatTag ? '<span class="wallpaper-cat-tag">' + esc(catName) + '</span>' : '') + '</span><span class="setting-tick" aria-hidden="true"></span>'; });
       row.className = 'setting-choice wallpaper-choice' + (t.f.zone === 'photo' && t.i === i ? ' is-focus' : '') + (w.id === S.c.wall ? ' is-applied' : '');
       row.style.transform = 'translate3d(0,' + (i * WALL_ROW) + 'px,0)'; row.style.visibility = visible ? 'visible' : 'hidden';
       row.setAttribute('role', 'radio'); row.setAttribute('tabindex', '-1'); row.setAttribute('aria-label', w.name);
-      row.setAttribute('aria-checked', String(w.id === S.c.wall)); row.setAttribute('aria-posinset', String(i + 1)); row.setAttribute('aria-setsize', String(WALLS.length));
+      row.setAttribute('aria-checked', String(w.id === S.c.wall)); row.setAttribute('aria-posinset', String(i + 1)); row.setAttribute('aria-setsize', String(list.length));
       row.setAttribute('aria-busy', String(t.previewDue === w.id || S.wallPending === w.id));
       attrs(row, 'wall-choice', i, 'wallpaper.choose.' + w.id);
       setHTML(row.querySelector('.setting-tick'), w.id === S.c.wall ? icon('check') : '');
@@ -2093,13 +2139,14 @@
     });
     rows.style.transform = 'translate3d(0,' + (-t.top * WALL_ROW) + 'px,0)';
     appearanceRows.querySelector('.wallpaper-before').className = 'wallpaper-edge wallpaper-before' + (t.top > 0 ? ' is-on' : '');
-    appearanceRows.querySelector('.wallpaper-after').className = 'wallpaper-edge wallpaper-after' + (t.top + WALL_VISIBLE < WALLS.length ? ' is-on' : '');
+    appearanceRows.querySelector('.wallpaper-after').className = 'wallpaper-edge wallpaper-after' + (t.top + WALL_VISIBLE < list.length ? ' is-on' : '');
     note = t.previewDue ? 'Preparing ' + candidate.name + '…' : S.wallPending ? (t.applyPending ? 'Applying ' : 'Loading ') + candidate.name + '…' : shown.id === S.c.wall ? 'Applied' : 'Preview';
     if (t.failedId) note = S.err ? 'Couldn’t save ' + wall(t.failedId).name + '.' : 'Couldn’t load ' + wall(t.failedId).name + '.';
-    status = '<p class="wallpaper-preview-name"><span>' + esc(shown.name) + '</span><span class="wallpaper-count">' + (wallIndex(shown.id) + 1) + ' of ' + WALLS.length + '</span></p><p class="wallpaper-preview-state' + (t.failedId ? ' setting-error' : '') + '">' + esc(note) + '</p>';
+    var previewPos = list.indexOf(shown), countLabel = previewPos >= 0 ? (previewPos + 1) + ' of ' + list.length : (wallIndex(shown.id) + 1) + ' of ' + WALLS.length;
+    status = '<p class="wallpaper-preview-name"><span>' + esc(shown.name) + '</span><span class="wallpaper-count">' + esc(wallCatName(shown.category) + ' \u00b7 ' + countLabel) + '</span></p><p class="wallpaper-preview-state' + (t.failedId ? ' setting-error' : '') + '">' + esc(note) + '</p>';
     if (t.failedId) status += '<button type="button" tabindex="-1" class="setting-choice setting-retry' + (t.f.zone === 'retry' ? ' is-focus' : '') + '" data-z="wall-retry" data-action="wallpaper.retry">Try again</button>';
     setHTML(appearanceStatus, status);
-    hint = t.f.zone === 'back' ? 'Back to Background' : t.f.zone === 'retry' ? 'Retry this photo' : 'Apply wallpaper';
+    hint = t.f.zone === 'back' ? 'Back to Background' : t.f.zone === 'cats' ? 'Browse category' : t.f.zone === 'retry' ? 'Retry this photo' : 'Apply wallpaper';
     if (t.f.zone === 'photo' && candidate.id === S.c.wall && !S.pending && !t.failedId) hint = '';
     setHTML(appearanceDesc, hint ? '<span class="remote-key">OK</span><span>' + hint + '</span>' : '');
   }
@@ -2601,7 +2648,7 @@
     out.settingsGroup = t.id === 'wallpaper' ? 'wallpaper' : t.id === 'appearance' ? t.group : null;
     out.focusedChoice = item && item.axis ? { axis: item.axis, value: item.value, action: item.action, disabled: item.disabled } : null;
     out.candidate = out.focusedChoice ? { axis: item.axis, value: item.value, action: item.action, pending: !!S.pending, pendingTarget: S.pending ? S.pending.target : null } : null;
-    out.wallpaperPicker = t.id === 'wallpaper' ? { candidate: WALLS[t.i].id, applied: S.c.wall, shown: S.wallShown, pending: t.previewDue || S.wallPending,
+    out.wallpaperPicker = t.id === 'wallpaper' ? { candidate: (wallpaperList(t)[t.i] || WALLS[0]).id, category: t.cat || 'all', applied: S.c.wall, shown: S.wallShown, pending: t.previewDue || S.wallPending,
       queuedApplying: !!t.applyPending, applyPending: t.applyPending, failed: t.failedId, zone: t.f.zone, top: t.top, visible: WALL_VISIBLE, backdrop: IMG.bg.src } : null;
     out.undo = S.undo.map(function (u) { return u.label; }); out.storageOk = storageOk;
     return JSON.parse(JSON.stringify(out));
