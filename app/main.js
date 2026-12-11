@@ -4,14 +4,14 @@
 
   /* ---------- Bundled data ---------- */
   var ASSETS = 'assets/', ICONS = ASSETS + 'icons/', WP = ASSETS + 'wallpapers/';
-  var CAP = 21, SCRIM_Y = 560;
+  var CAP = 24, SCRIM_Y = 560;
   var DOCK_MODES = { both: { tw: 196, th: 148, pitch: 202 }, text: { tw: 196, th: 96, pitch: 202 }, icons: { tw: 164, th: 128, pitch: 172 } };
   var GRID_ROW = 240, GRID_COL = 344, COLS = 5;
   var ED_ROW = 80, ED_SEP = 56, ED_VIEW = 752;
   var PH_TOP = 220, PH_PITCH = 128, PH_FULL = 5, PH_HEIGHT = 944, PH_COMPACT_TOP = 144, PH_COMPACT_PITCH = 88, PH_COMPACT_VISIBLE = 9;
   var WALL_VISIBLE = 6, WALL_ROW = 92, WALL_DELAY = 200;
   var KEYS = { 37: 'left', 38: 'up', 39: 'right', 40: 'down', 13: 'ok', 27: 'back', 8: 'back', 10009: 'back', 461: 'back' };
-  var FULL = 'Home holds 21 apps. Remove one first.', LAST = 'Home needs one app';
+  var FULL = 'Home holds 24 apps. Remove one first.', LAST = 'Home needs one app';
 
   var PRIMARY_APPS = [
     { id: 'appletv', name: 'Apple TV', brand: 'appletv', mark: true, appId: 'com.samsung.tv.aria-video' },
@@ -63,15 +63,17 @@
     tempUnit: ['f', 'c'],
     apps: ['icons', 'both', 'text'],
     font: Object.keys(FONTS).filter(function (id) { return id === 'manrope' || PRIVATE_FONTS.indexOf(id) >= 0; }),
-    controls: ['icons', 'both', 'text'], focus: ['type', 'glass'], material: ['soft', 'frost', 'tint']
+    controls: ['icons', 'both', 'text'], focus: ['type', 'glass'], material: ['soft', 'frost', 'tint'],
+    inputsMode: ['all', 'connected']
   };
-  var LOOK_NAMES = { bg: 'Background', layout: 'Layout', dockStyle: 'Dock style', clockStyle: 'Clock style', widget: 'Widget', tempUnit: 'Temperature', apps: 'Apps', font: 'Font', controls: 'Home controls', focus: 'Focus', material: 'Material' };
+  var LOOK_NAMES = { bg: 'Background', layout: 'Layout', dockStyle: 'Dock style', clockStyle: 'Clock style', widget: 'Widget', tempUnit: 'Temperature', apps: 'Apps', font: 'Font', controls: 'Home controls', focus: 'Focus', material: 'Material', inputsMode: 'Inputs row' };
   var VALUE_NAMES = {
     dark: 'Dark', light: 'Light', photo: 'Photo', list: 'List', dock: 'Dock',
     categorized: 'Labeled', grid: 'Grid', compact: 'Compact', floating: 'Floating',
     minimal: 'Minimal', editorial: 'Editorial', pill: 'Capsule', split: 'Split',
     ambient: 'Weather + Date', forecast: 'Forecast', date: 'Date', none: 'Off',
     f: 'Fahrenheit (°F)', c: 'Celsius (°C)',
+    all: 'All HDMI', connected: 'Connected only',
     type: 'Type', glass: 'Glass', soft: 'Soft', frost: 'Frost', tint: 'Clear tint', icons: 'Icons', both: 'Icons and text', text: 'Text'
   };
   var UTIL = { art: ['Art Mode', 'art'], apps: ['All apps', 'apps'], arrange: ['Arrange', 'arrange'], settings: ['Settings', 'settings'] };
@@ -126,7 +128,7 @@
     { id: 'tv', label: 'Live TV', svg: 'srcTv' }
   ];
   var INPUT_DEFS = [
-    { id: 'hdmi1', key: 'HDMI1', sourceType: 'HDMI', sourceNum: 1, defaultName: 'HDMI 1', portLabel: 'HDMI 1', defaultIcon: 'hdmi', defaultShow: 'on' },
+    { id: 'hdmi1', key: 'HDMI1', sourceType: 'HDMI', sourceNum: 1, defaultName: 'HDMI 1', portLabel: 'HDMI 1', defaultIcon: 'hdmi', defaultShow: 'auto' },
     { id: 'hdmi2', key: 'HDMI2', sourceType: 'HDMI', sourceNum: 2, defaultName: 'HDMI 2', portLabel: 'HDMI 2', defaultIcon: 'hdmi', defaultShow: 'auto' },
     { id: 'hdmi3', key: 'HDMI3', sourceType: 'HDMI', sourceNum: 3, defaultName: 'HDMI 3', portLabel: 'HDMI 3 (eARC)', defaultIcon: 'hdmi', defaultShow: 'auto' },
     { id: 'hdmi4', key: 'HDMI4', sourceType: 'HDMI', sourceNum: 4, defaultName: 'HDMI 4', portLabel: 'HDMI 4 (Game)', defaultIcon: 'console', defaultShow: 'auto' },
@@ -157,7 +159,7 @@
     for (var i = 0; i < list.length; i++) if (list[i].toLowerCase() === v) return list[i];
     return fallback;
   }
-  function lookOf(c) { return { bg: c.bg, wall: c.wall, layout: c.layout, dockStyle: c.dockStyle || 'categorized', clockStyle: c.clockStyle || 'minimal', widget: c.widget || 'ambient', tempUnit: c.tempUnit || 'f', apps: c.apps, font: c.font, controls: c.controls, focus: c.focus, material: c.material }; }
+  function lookOf(c) { return { bg: c.bg, wall: c.wall, layout: c.layout, dockStyle: c.dockStyle || 'categorized', clockStyle: c.clockStyle || 'minimal', widget: c.widget || 'ambient', tempUnit: c.tempUnit || 'f', apps: c.apps, font: c.font, controls: c.controls, focus: c.focus, material: c.material, inputsMode: c.inputsMode || 'all' }; }
   function materialApplies(c) { c = c || S.c; return c.bg === 'photo' && (c.layout === 'dock' || c.focus === 'glass'); }
 
   /* ---------- Helpers ---------- */
@@ -470,8 +472,8 @@
   var CLEAN_NAMES = {'rJeHak5zRg.Spotify': 'Spotify', '3KA0pm7a7V.TubiTV': 'Tubi', 'gzcc4LRFBF.Peacock': 'Peacock', 'kIciSQlYEM.plex': 'Plex', 'kIciSQlYEM.Plex': 'Plex'};
   var KNOWN_BRANDS = ['hbomax', 'spotify', 'tubi', 'hulu', 'paramountplus', 'crunchyroll', 'peacock', 'youtubetv', 'espn', 'slingtv', 'twitch', 'amcplus', 'plutotv', 'fubotv', 'amazonalexa', 'internet', 'niftygateway', 'huesync', 'xbox', 'geforcenow', 'luna', 'plex'];
   function rowMax() { return S.c && S.c.dockStyle === 'compact' ? 10 : 7; }
-  var CAT_MEDIA = ['spotify', 'youtube', 'applemusic', 'hdmi1', 'hdmi2', 'hdmi3', 'hdmi4', 'livetv'];
-  var CAT_TITLES = ['Streaming', 'Media'];
+  var CAT_MEDIA = ['spotify', 'youtube', 'applemusic'];
+  var CAT_TITLES = ['Streaming', 'Media', 'Inputs'];
   var HIDDEN_FROM_DEFAULT_HOME = ['niftytizen.NiftyGateway', 'org.tizen.browser', 'AQKO41xyKP.AmazonAlexa', 'com.samsung.tv.knox-browser', 'com.samsung.tv.gallery', 'org.tizen.smartthings'];
   function resolveBrand(brand, appId, id, name) {
     var b = EXTRA_BRANDS[appId] || EXTRA_BRANDS[id] || brand || '';
@@ -480,7 +482,7 @@
   }
   function copyRowMap(map) {
     var out = {};
-    if (map && typeof map === 'object') Object.keys(map).forEach(function (k) { if (map[k] === 0 || map[k] === 1) out[k] = map[k]; });
+    if (map && typeof map === 'object') Object.keys(map).forEach(function (k) { if (map[k] === 0 || map[k] === 1 || map[k] === 2) out[k] = map[k]; });
     return out;
   }
   function cleanInputs(raw) {
@@ -529,8 +531,26 @@
     widthCache = {};
     catalog.revision++;
   }
+  function syncInputsOnHome(c) {
+    var mode = c.inputsMode || 'all', changed = false;
+    INPUT_DEFS.forEach(function (d) {
+      var cfg = c.inputs && c.inputs[d.id] ? c.inputs[d.id] : { name: '', icon: '', show: d.defaultShow };
+      var rt = sourceRuntime[d.id] || { connected: false, signal: false };
+      var want = cfg.show === 'on' ? true : cfg.show === 'off' ? false : (mode === 'connected' ? !!(rt.connected || rt.signal) : true);
+      if (want && c.home.indexOf(d.id) < 0 && c.home.length < CAP) {
+        c.home.push(d.id);
+        c.recent = without(c.recent, d.id);
+        changed = true;
+      } else if (!want && c.home.indexOf(d.id) >= 0 && c.home.length > 1) {
+        c.home = without(c.home, d.id);
+        changed = true;
+      }
+    });
+    if (changed) c.home = sortByCategory(c.home, c.rowMap, false);
+    return changed;
+  }
   function applyHardwareSources(list) {
-    var map = {}, homeChanged = false, h = S.c ? S.c.home.slice() : [];
+    var map = {};
     (list || []).forEach(function (s) { if (s && s.key) map[s.key] = s; });
     INPUT_DEFS.forEach(function (d) {
       var s = map[d.key];
@@ -541,19 +561,13 @@
         detectedName: det.name,
         detectedIcon: det.icon
       };
-      if (S.c && S.c.inputs && S.c.inputs[d.id]) {
-        var mode = S.c.inputs[d.id].show;
-        if (mode === 'auto' && s && s.connected && h.indexOf(d.id) < 0 && h.length < CAP) {
-          h.push(d.id);
-          homeChanged = true;
-        }
-      }
     });
     if (S.c) {
       syncSourceApps(S.c);
-      if (homeChanged) {
-        var c = next(h, S.c.recent.slice());
-        write(c, 'Auto-detected input');
+      var c = next(S.c.home.slice(), S.c.recent.slice());
+      if (syncInputsOnHome(c)) {
+        write(c, 'Updated TV inputs');
+        ensureSel();
       }
       render();
     }
@@ -568,27 +582,34 @@
 
   function appCategory(id, customMap) {
     var map = customMap || (S.c && S.c.rowMap);
-    if (map && (map[id] === 0 || map[id] === 1)) return map[id];
+    if (map && (map[id] === 0 || map[id] === 1 || map[id] === 2)) return map[id];
+    if (INPUT_IDS.indexOf(id) >= 0) return 2;
     var a = app(id), b = a && (a.brand || a.id) || resolveBrand('', id, id) || id;
-    if (CAT_MEDIA.indexOf(b) >= 0 || INPUT_IDS.indexOf(id) >= 0) return 1;
+    if (CAT_MEDIA.indexOf(b) >= 0) return 1;
     return 0;
   }
   function sortByCategory(ids, customMap, sortAlpha) {
-    var buckets = [[], []];
+    var buckets = [[], [], []];
     ids.forEach(function (id) { buckets[appCategory(id, customMap)].push(id); });
     if (sortAlpha) {
-      buckets.forEach(function (list) {
+      buckets.forEach(function (list, idx) {
         list.sort(function (a, b) {
+          if (idx === 2) {
+            var ia = INPUT_IDS.indexOf(a), ib = INPUT_IDS.indexOf(b);
+            if (ia >= 0 && ib >= 0) return ia - ib;
+            if (ia >= 0) return -1;
+            if (ib >= 0) return 1;
+          }
           var na = (app(a) && app(a).name || a).toLowerCase();
           var nb = (app(b) && app(b).name || b).toLowerCase();
           return na.localeCompare(nb);
         });
       });
     }
-    return buckets[0].concat(buckets[1]);
+    return buckets[0].concat(buckets[1], buckets[2]);
   }
   function homeRows(items, customMap, keepEmpty) {
-    var buckets = [[], []], rows = [], rMax = rowMax();
+    var buckets = [[], [], []], rows = [], rMax = rowMax();
     items.forEach(function (it, idx) {
       var cat = it.kind === 'add' ? 1 : appCategory(it.id, customMap);
       buckets[cat].push({ key: it.key, kind: it.kind, id: it.id, idx: idx, cat: cat });
@@ -613,6 +634,10 @@
     var legacyList = s.theme === 'list', h = [], recent = [], records = Array.isArray(s.appRecords) ? s.appRecords : [];
     var rowMap = s.categorizedV2 ? copyRowMap(s.rowMap) : {};
     var inputs = cleanInputs(s.inputs);
+    if (!s.inputsV2) {
+      if (inputs.hdmi1 && inputs.hdmi1.show === 'on' && !inputs.hdmi1.name) inputs.hdmi1.show = 'auto';
+      INPUT_IDS.forEach(function (id) { if (rowMap[id] === 1) delete rowMap[id]; });
+    }
     syncSourceApps({ inputs: inputs });
     records.slice(0, 256).forEach(function (a) {
       if (!a || !safeId(a.id) || !safeId(a.appId) || typeof a.name !== 'string' || !a.name.trim() || app(a.id)) return;
@@ -631,14 +656,9 @@
       });
     }
     if (!h.length) h = PRIMARY.slice();
-    if (!s.inputsV1 && h.indexOf('hdmi1') < 0 && h.length < CAP) h.push('hdmi1');
-    INPUT_DEFS.forEach(function (d) {
-      if (inputs[d.id].show === 'on' && h.indexOf(d.id) < 0 && h.length < CAP) h.push(d.id);
-      else if (inputs[d.id].show === 'off' && h.indexOf(d.id) >= 0 && h.length > 1) h = without(h, d.id);
-    });
     h = sortByCategory(h, rowMap, !s.categorizedV2);
     (Array.isArray(s.recent) ? s.recent : []).forEach(function (id) { if (safeId(id) && app(id) && h.indexOf(id) < 0 && recent.indexOf(id) < 0 && recent.length < 5) recent.push(id); });
-    return {
+    var out = {
       bg: pick(modern.bg, LOOK_VALUES.bg, legacyList ? 'dark' : 'photo'), layout: pick(modern.layout, LOOK_VALUES.layout, legacyList ? 'list' : 'dock'),
       dockStyle: pick(modern.dockStyle, LOOK_VALUES.dockStyle, 'categorized'),
       clockStyle: pick(modern.clockStyle, LOOK_VALUES.clockStyle, 'minimal'),
@@ -647,14 +667,18 @@
       apps: pick(modern.apps, LOOK_VALUES.apps, legacyList ? 'text' : 'both'), controls: pick(modern.controls, LOOK_VALUES.controls, 'both'),
       focus: pick(modern.focus, LOOK_VALUES.focus, legacyList ? 'type' : 'glass'), material: pick(modern.material, LOOK_VALUES.material, 'soft'),
       font: pick(modern.font, LOOK_VALUES.font, 'manrope'), wall: wall(modern.wall || s.wallpaper) ? modern.wall || s.wallpaper : WALLS[0].id,
+      inputsMode: pick(modern.inputsMode, LOOK_VALUES.inputsMode, 'all'),
       home: h, rowMap: rowMap, inputs: inputs, recent: recent, lastApp: h.indexOf(s.lastApp) >= 0 ? s.lastApp : h[0],
       mode: pick(s.mode, MODES.map(function (m) { return m.id; }), 'fixed')
     };
+    syncInputsOnHome(out);
+    if (out.home.indexOf(out.lastApp) < 0) out.lastApp = out.home[0];
+    return out;
   }
   function serialise(c) {
     var out = {};
     Object.keys(c).forEach(function (key) { out[key] = c[key]; });
-    out.version = 2; out.categorizedV1 = true; out.categorizedV2 = true; out.inputsV1 = true; out.rowMap = copyRowMap(c.rowMap); out.inputs = copyInputs(c.inputs); out.look = lookOf(c); out.dock = c.home.slice(); out.wallpaper = c.wall;
+    out.version = 2; out.categorizedV1 = true; out.categorizedV2 = true; out.inputsV1 = true; out.inputsV2 = true; out.rowMap = copyRowMap(c.rowMap); out.inputs = copyInputs(c.inputs); out.look = lookOf(c); out.dock = c.home.slice(); out.wallpaper = c.wall;
     out.theme = c.layout === 'list' ? 'list' : 'shore';
     out.appRecords = [];
     c.home.concat(c.recent).forEach(function (key) {
@@ -857,7 +881,7 @@
       var f = t.f, h = S.c.home, U = utils(), i = ensureSel();
       if (S.c.layout === 'list') { listHomeKey(t, k, i, U); return; }
       if (t.lifted) {
-        var lid = t.lifted.id, rMap = t.lifted.rowMap, buckets = [[], []], bCat = 0, bIdx = 0, rMax = rowMax();
+        var lid = t.lifted.id, rMap = t.lifted.rowMap, buckets = [[], [], []], bCat = 0, bIdx = 0, rMax = rowMax();
         t.lifted.order.forEach(function (id) {
           var cat = appCategory(id, rMap);
           buckets[cat].push(id);
@@ -871,37 +895,37 @@
         if (k === 'left' && bIdx > 0) {
           buckets[bCat].splice(bIdx, 1);
           buckets[bCat].splice(bIdx - 1, 0, lid);
-          t.lifted.order = buckets[0].concat(buckets[1]);
+          t.lifted.order = buckets[0].concat(buckets[1], buckets[2]);
         } else if (k === 'right' && bIdx < buckets[bCat].length - 1) {
           buckets[bCat].splice(bIdx, 1);
           buckets[bCat].splice(bIdx + 1, 0, lid);
-          t.lifted.order = buckets[0].concat(buckets[1]);
+          t.lifted.order = buckets[0].concat(buckets[1], buckets[2]);
         } else if (k === 'up') {
           if (curSubRow > 0) {
             var upIdx = (curSubRow - 1) * rMax + curCol;
             buckets[bCat].splice(bIdx, 1);
             buckets[bCat].splice(upIdx, 0, lid);
-            t.lifted.order = buckets[0].concat(buckets[1]);
+            t.lifted.order = buckets[0].concat(buckets[1], buckets[2]);
           } else if (bCat > 0) {
             buckets[bCat].splice(bIdx, 1);
             var prevCat = bCat - 1, prevLen = buckets[prevCat].length;
             var lastRowStart = Math.floor(prevLen / rMax) * rMax;
             buckets[prevCat].splice(Math.min(lastRowStart + curCol, prevLen), 0, lid);
             rMap[lid] = prevCat;
-            t.lifted.order = buckets[0].concat(buckets[1]);
+            t.lifted.order = buckets[0].concat(buckets[1], buckets[2]);
           }
         } else if (k === 'down') {
           if (curSubRow < totalSubRows - 1) {
             buckets[bCat].splice(bIdx, 1);
             var downIdx = Math.min((curSubRow + 1) * rMax + curCol, buckets[bCat].length);
             buckets[bCat].splice(downIdx, 0, lid);
-            t.lifted.order = buckets[0].concat(buckets[1]);
-          } else if (bCat < 1) {
+            t.lifted.order = buckets[0].concat(buckets[1], buckets[2]);
+          } else if (bCat < 2) {
             buckets[bCat].splice(bIdx, 1);
             var nextCat = bCat + 1;
             buckets[nextCat].splice(Math.min(curCol, buckets[nextCat].length), 0, lid);
             rMap[lid] = nextCat;
-            t.lifted.order = buckets[0].concat(buckets[1]);
+            t.lifted.order = buckets[0].concat(buckets[1], buckets[2]);
           }
         } else if (k === 'ok') {
           var nextC = next(t.lifted.order.slice(), S.c.recent.slice());
@@ -1208,9 +1232,8 @@
   /* ---------- Settings, Layout and messages ---------- */
   function mode() { for (var i = 0; i < MODES.length; i++) if (MODES[i].id === S.c.mode) return MODES[i]; return MODES[0]; }
   function inputsSummary() {
-    var on = INPUT_IDS.filter(function (id) { return onHome(id); });
-    if (!on.length) return 'None on Home';
-    return on.map(function (id) { return app(id).name; }).join(', ');
+    var connCount = INPUT_IDS.filter(function (id) { return sourceRuntime[id] && sourceRuntime[id].connected; }).length;
+    return (S.c.inputsMode === 'connected' ? 'Connected only' : 'All HDMI') + (connCount ? ' \u00b7 ' + connCount + ' connected' : '');
   }
   function settingsRows() {
     var n = S.c.home.length;
@@ -1300,6 +1323,7 @@
         return { action: 'input.preset.' + p.id, label: p.custom && isApplied ? cfg.name : p.label, checked: !!isApplied };
       }
       return [
+        { id: 'inputsMode', title: 'Inputs row', horizontal: true, items: options('inputsMode', ['all', 'connected']) },
         { id: 'inputPort', title: 'Input source', horizontal: true, items: INPUT_DEFS.map(function (d) {
           var r = sourceRuntime[d.id] || {};
           return { action: 'input.port.' + d.id, label: d.defaultName + (r.connected ? ' •' : ''), checked: d.id === selId };
@@ -1385,17 +1409,9 @@
       launch(item.action.slice('input.switch.'.length));
     } else if (item.action.indexOf('input.show.') === 0) {
       var modeVal = item.action.slice('input.show.'.length);
-      applyInputChange(function (cfg, c, selId) {
+      applyInputChange(function (cfg, c) {
         cfg.show = modeVal;
-        if (modeVal === 'on' && c.home.indexOf(selId) < 0 && c.home.length < CAP) {
-          c.home.push(selId);
-          c.recent = without(c.recent, selId);
-        } else if (modeVal === 'off' && c.home.indexOf(selId) >= 0 && c.home.length > 1) {
-          c.home = without(c.home, selId);
-        } else if (modeVal === 'auto') {
-          var rt = sourceRuntime[selId];
-          if (rt && rt.connected && c.home.indexOf(selId) < 0 && c.home.length < CAP) c.home.push(selId);
-        }
+        syncInputsOnHome(c);
       }, 'Input visibility');
     } else if (item.action.indexOf('input.preset.') === 0) {
       var pid = item.action.slice('input.preset.'.length);
@@ -1433,7 +1449,7 @@
   V.appearance = {
     norm: function (t) {
       var rows = detailRows(t), exists = false, applied = null;
-      var axis = { background: 'bg', clock: 'clockStyle', layout: 'layout', typography: 'font', focus: 'focus', rotation: 'mode' }[t.group];
+      var axis = { background: 'bg', clock: 'clockStyle', layout: 'layout', typography: 'font', focus: 'focus', rotation: 'mode', inputs: 'inputsMode' }[t.group];
       rows.forEach(function (items) { items.forEach(function (item) {
         if (item.action === t.f.action) exists = true;
         if (item.axis === axis && item.value === S.c[axis]) applied = item;
@@ -1765,15 +1781,16 @@
     var ds = S.c && S.c.dockStyle || 'categorized', isCompact = ds === 'compact';
     var m = isCompact ? (S.c.apps === 'text' ? { tw: 154, th: 88, pitch: 160 } : S.c.apps === 'icons' ? { tw: 144, th: 114, pitch: 150 } : { tw: 154, th: 124, pitch: 160 }) : DOCK_MODES[S.c.apps];
     var empty = !rows || !rows.length;
-    var rowCount = empty ? 1 : rows.length, rowGap = 12, rowPitch = m.th + rowGap;
+    var rowCount = empty ? 1 : rows.length, rowGap = rowCount >= 4 && !isCompact ? 10 : 12, rowPitch = m.th + rowGap;
     var showLabels = ds === 'categorized' || ds === 'compact';
     var labelColW = showLabels ? (isCompact ? 168 : 196) : 0, maxCols = 0, rMax = rowMax();
     if (!empty) rows.forEach(function (r) { if (r.items.length > maxCols) maxCols = r.items.length; });
     maxCols = Math.max(4, Math.min(rMax, maxCols || rMax));
     var shelfW = empty ? 880 : labelColW + maxCols * m.pitch - 6, w = shelfW + 32;
     var shelfH = empty ? m.th : rowCount * m.th + (rowCount - 1) * rowGap, h = shelfH + 32;
-    var y = clamp(1004 - h, 420, 924 - h);
-    return { x: Math.round((1920 - w) / 2), y: y, h: h, w: w, shelf: shelfW, shelfH: shelfH, labelColW: labelColW, showLabels: showLabels, rowPitch: rowPitch, vis: maxCols, broad: false, empty: empty, tw: m.tw, th: m.th, pitch: m.pitch };
+    var targetBottom = rowCount >= 4 ? 964 : 924;
+    var y = clamp(targetBottom - h, 240, Math.max(240, targetBottom - h));
+    return { x: Math.round((1920 - w) / 2), y: y, h: h, w: w, shelf: shelfW, shelfH: shelfH, labelColW: labelColW, showLabels: showLabels, rowGap: rowGap, rowPitch: rowPitch, vis: maxCols, broad: false, empty: empty, tw: m.tw, th: m.th, pitch: m.pitch };
   }
   function dockOffset() { return 0; }
   function dockTileHtml(it, full) {
@@ -1826,7 +1843,7 @@
       if (it.isDivider) {
         el.className = 'cat-divider';
         el.style.width = (g.shelf - 24) + 'px';
-        el.style.transform = 'translate3d(12px,' + (16 + it.row * g.rowPitch - 6) + 'px,0)';
+        el.style.transform = 'translate3d(12px,' + (16 + it.row * g.rowPitch - Math.round(g.rowGap / 2)) + 'px,0)';
         el.innerHTML = '';
         el.removeAttribute('role'); el.removeAttribute('data-z'); el.removeAttribute('data-action');
         return;
@@ -1834,7 +1851,7 @@
       if (it.isCat) {
         setContent(el, 'cat|' + it.title + '|' + homeFont(), function () { return '<span class="cat-row-text">' + esc(it.title) + '</span>'; });
         el.className = 'cat-row-label' + (it.active ? ' is-active' : '');
-        el.style.height = (it.span * g.th + (it.span - 1) * 12) + 'px';
+        el.style.height = (it.span * g.th + (it.span - 1) * g.rowGap) + 'px';
         el.style.transform = 'translate3d(12px,' + (16 + it.row * g.rowPitch) + 'px,0)';
         el.removeAttribute('role'); el.removeAttribute('data-z'); el.removeAttribute('data-action');
         return;
@@ -1843,8 +1860,10 @@
       var rowOff = !g.showLabels ? Math.round((g.vis - rowLen) * g.pitch / 2) : 0;
       var i = it.idx, a = it.id ? app(it.id) : null, left = g.labelColW + rowOff + it.col * g.pitch, topY = 16 + it.row * g.rowPitch;
       var focus = tileFocus && i === anchor, sel = tileSel && i === anchor, lifted = hs.lifted && i === anchor;
-      setContent(el, it.kind + '|' + (it.id || '') + '|' + (it.id ? dockLabelSize(it.id) : full) + '|' + S.c.bg + '|' + S.c.apps + '|' + S.c.dockStyle + '|' + homeFont(), function () { return '<span class="tile-content">' + dockTileHtml(it, full) + '</span>'; });
+      var srcSig = a && a.isSource ? (a.signal ? '2' : a.connected ? '1' : '0') : '';
+      setContent(el, it.kind + '|' + (it.id || '') + '|' + (a ? a.name : '') + '|' + srcSig + '|' + (it.id ? dockLabelSize(it.id) : full) + '|' + S.c.bg + '|' + S.c.apps + '|' + S.c.dockStyle + '|' + homeFont(), function () { return '<span class="tile-content">' + dockTileHtml(it, full) + '</span>'; });
       el.className = 'tile k-' + it.kind + (focus ? ' is-focus' : '') + (sel ? ' is-sel' : '') + (lifted ? ' is-lifted' : '')
+        + (a && a.isSource ? ' is-src' + (a.signal ? ' is-signal is-connected' : a.connected ? ' is-connected' : ' is-disconnected') : '')
         + (a && !a.mark ? ' is-text' : '') + (it.kind === 'add' && full ? ' is-full' : '') + (it.kind === 'app' && S.press === it.id ? ' is-press' : '')
         + (lifted && it.col === 0 ? ' no-l' : '') + (lifted && it.col >= rowLen - 1 ? ' no-r' : '');
       el.style.transform = 'translate3d(' + left + 'px,' + topY + 'px,0)';
@@ -1876,7 +1895,7 @@
     }
     setHTML(dockEmpty, empty ? '<p>No apps on Home</p><button type="button" tabindex="-1" class="btn' + (hs.zone === 'empty' ? ' is-focus' : '') + '" data-z="empty" data-i="0" data-action="home.add-apps">' + icon('plus') + '<span>Add apps</span></button>' : '');
     if (hs.lifted && focusItem && focusItem.id) {
-      var barTop = Math.min(g.y + g.h + 24, 984);
+      var barTop = Math.min(g.y + g.h + 22, 996);
       moveBar.style.top = barTop + 'px';
       setHTML(moveBar, '<span class="move-app">' + esc(app(focusItem.id).name) + '</span><span class="move-sep" aria-hidden="true"></span><span class="move-item"><span class="move-key move-key-ico">' + icon('moveArrows') + '</span><span>Move</span></span><span class="move-item"><span class="move-key">OK</span><span>Done</span></span><span class="move-item"><span class="move-key">Back</span><span>Cancel</span></span>');
       moveBar.className = 'move-bar is-on';
@@ -2351,11 +2370,13 @@
     changed = Object.keys(target).some(function (key) { return target[key] !== S.c[key]; });
     cancelLook(); S.err = null; token = wallToken;
     function finish(bundle) {
-      var c = next(S.c.home.slice(), S.c.recent.slice()), fontChanged = target.font !== S.c.font, reflow = target.apps !== S.c.apps || target.controls !== S.c.controls || target.dockStyle !== S.c.dockStyle || target.clockStyle !== S.c.clockStyle || target.widget !== S.c.widget || fontChanged, frame, fontFrame;
+      var c = next(S.c.home.slice(), S.c.recent.slice()), fontChanged = target.font !== S.c.font, inputsChanged = target.inputsMode !== S.c.inputsMode, reflow = target.apps !== S.c.apps || target.controls !== S.c.controls || target.dockStyle !== S.c.dockStyle || target.clockStyle !== S.c.clockStyle || target.widget !== S.c.widget || inputsChanged || fontChanged, frame, fontFrame;
       Object.keys(target).forEach(function (key) { c[key] = target[key]; });
+      if (inputsChanged) syncInputsOnHome(c);
       S.pending = null; S.wallPending = null;
       if (!opts.transient && changed && !write(c, 'Appearance')) { S.lookError = { type: 'save', patch: changes, row: opts.row || S.appearanceFocus, transient: false }; render(); syncRotation(); return; }
       if (opts.transient) S.c = c;
+      if (inputsChanged) ensureSel();
       if (reflow) { S.reflow = true; frame = ++reflowToken; }
       if (fontChanged) { S.fontSwitch = true; fontFrame = ++fontSwitchToken; }
       installBundle(bundle, target);
